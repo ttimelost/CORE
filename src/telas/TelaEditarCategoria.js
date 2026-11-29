@@ -1,39 +1,56 @@
 import React from "react";
 import {
+  Alert,
   View,
   Text,
   TextInput,
-  Button,
   StyleSheet,
   TouchableOpacity,
 } from "react-native";
 import { useCategorias } from "../contexts/CategoriasContext";
-import { useState } from "react";
+import { useAtribuidos } from "../contexts/AtribuidosContext";
+import { useEffect, useState } from "react";
 
 export default function TelaEditarCategoria({ navigation, route }) {
-  const { adicionarCategoria, editarCategoria, removerCategoria } = useCategorias();
+  const {
+    adicionarCategoria,
+    editarCategoria,
+    removerCategoria,
+    mesAtual,
+  } = useCategorias();
+  const { atribuicoes, atribuir } = useAtribuidos();
 
   const categoria = route.params?.categoria;
 
   const editando = !!categoria;
+  const atribuicaoAtual = atribuicoes.find(
+    (item) =>
+      String(item.id_categoria) === String(categoria?.id) &&
+      String(item.mes) === String(mesAtual)
+  );
 
   const [icone, setIcone] = useState(categoria?.icone ?? "");
   const [nome, setNome] = useState(categoria?.nome ?? "");
   const [grupo, setGrupo] = useState(categoria?.grupo ?? "");
-  const [tipoAlvo, setTipoAlvo] = useState(
-    categoria?.tipoAlvo == null ? "" : String(categoria.tipoAlvo)
+  const [valorAtribuir, setValorAtribuir] = useState(
+    String(atribuicaoAtual?.valor ?? 0)
   );
   const [alvo, setAlvo] = useState(
     categoria?.alvo == null ? "" : String(categoria.alvo)
   );
 
   const handleSalvar = async () => {
+    const valorAtribuido = Number(valorAtribuir);
+    if (!Number.isFinite(valorAtribuido) || valorAtribuido < 0) {
+      Alert.alert("Valor inválido", "Informe um valor atribuído igual ou maior que zero.");
+      return;
+    }
     const categoriaFormulario = {
       ...(categoria?.id == null ? {} : { id: categoria.id }),
       icone,
       nome,
       grupo,
-      tipoAlvo: Number(tipoAlvo) || 0,
+      tipoAlvo: categoria?.tipoAlvo ?? 0,
       alvo: Number(alvo) || 0,
 
       atribuido: categoria?.atribuido ?? 0,
@@ -41,14 +58,20 @@ export default function TelaEditarCategoria({ navigation, route }) {
     };
 
     try {
+      let idCategoria = categoria?.id;
       if (editando) {
         await editarCategoria(categoriaFormulario);
       } else {
-        await adicionarCategoria(categoriaFormulario);
+        idCategoria = await adicionarCategoria(categoriaFormulario);
+      }
+
+      if (atribuicaoAtual || valorAtribuido !== 0) {
+        await atribuir(idCategoria, mesAtual, valorAtribuido);
       }
       navigation.goBack();
     } catch (erro) {
       console.error("Não foi possível salvar a categoria.", erro);
+      Alert.alert("Erro ao salvar", "Não foi possível salvar a categoria e sua atribuição.");
     }
   };
 
@@ -95,19 +118,19 @@ export default function TelaEditarCategoria({ navigation, route }) {
         onChangeText={setGrupo}
       />
 
-      <Text style={styles.label}>Tipo de alvo</Text>
-      <TextInput
-        style={styles.input}
-        value={tipoAlvo}
-        onChangeText={setTipoAlvo}
-        keyboardType="numeric"
-      />
-
       <Text style={styles.label}>Alvo</Text>
       <TextInput
         style={styles.input}
-        value={alvo}
+        value={Alvo}
         onChangeText={setAlvo}
+        keyboardType="numeric"
+      />
+
+      <Text style={styles.label}>Atribuir no mes {mesAtual}</Text>
+      <TextInput
+        style={styles.input}
+        value={valorAtribuir}
+        onChangeText={setValorAtribuir}
         keyboardType="numeric"
       />
 

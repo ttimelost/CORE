@@ -19,7 +19,6 @@ export default function TelaEditarConta({ navigation, route }) {
   const editando = !!conta;
 
   const [nome, setNome] = useState(conta?.nome ?? "");
-  const [tipo, setTipo] = useState(conta?.tipo ?? "");
 
   const handleSalvar = async () => {
     if (!nome.trim()) {
@@ -30,7 +29,7 @@ export default function TelaEditarConta({ navigation, route }) {
     const contaFormulario = {
       id: conta?.id ?? String(Date.now()),
       nome: nome.trim(),
-      tipo: tipo.trim(),
+      tipo: conta?.tipo ?? 0,
     };
 
     try {
@@ -78,11 +77,6 @@ export default function TelaEditarConta({ navigation, route }) {
         style={styles.entrada}
         value={nome}
         onChangeText={setNome} />
-      <Text>Tipo</Text>
-      <TextInput
-        style={styles.entrada}
-        value={tipo}
-        onChangeText={setTipo} />
 
       <TouchableOpacity onPress={handleSalvar}>
         <Text>{editando ? "Salvar alterações" : "Criar conta"}</Text>

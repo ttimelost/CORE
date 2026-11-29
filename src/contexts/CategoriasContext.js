@@ -10,21 +10,25 @@ import {
 } from "../utils/mesmoMes";
 import { useColecaoDAO } from "./useColecaoDAO";
 import { useAtribuidos } from "./AtribuidosContext";
+import { ID_RENDA_A_ATRIBUIR } from "../utils/categoriasSistema";
 
 const CategoriasContext = createContext();
 
 export function CategoriasProvider({ children }) {
   const {
-    itens: categorias,
+    itens: todasCategorias,
     adicionar: adicionarCategoria,
     editar: editarCategoria,
     remover: removerCategoria,
   } = useColecaoDAO(CategoriaDAO, "as categorias");
+  const categorias = todasCategorias.filter(
+    (categoria) => String(categoria.id) !== String(ID_RENDA_A_ATRIBUIR)
+  );
   const { transacoes } = useTransacoes();
   const { atribuicoes } = useAtribuidos();
 
   const hoje = new Date();
-  const mes = new mesAtual(hoje);
+  const mes = mesAtual(hoje);
 
 
   const categoriasComGasto = categorias.map((categoria) => {

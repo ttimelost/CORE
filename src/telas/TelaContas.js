@@ -41,7 +41,6 @@ export default function TelaContas({ navigation }) {
           >
             <View>
               <Text style={styles.nome}>{item.nome}</Text>
-              {item.tipo ? <Text style={styles.tipo}>{item.tipo}</Text> : null}
             </View>
             <Text style={styles.quantia}>
               {formatarMoeda.format(item.quantia ?? 0)}
@@ -100,11 +99,6 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 16,
     fontWeight: "700",
-  },
-  tipo: {
-    color: "#aaa",
-    fontSize: 14,
-    marginTop: 4,
   },
   quantia: {
     color: "#fff",

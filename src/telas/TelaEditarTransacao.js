@@ -13,6 +13,11 @@ import DateTimePicker, {
   DateTimePickerAndroid,
 } from "@react-native-community/datetimepicker";
 
+import {
+  ID_RENDA_A_ATRIBUIR,
+  NOME_RENDA_A_ATRIBUIR,
+} from "../utils/categoriasSistema";
+
 import { useTransacoes } from "../contexts/TransacoesContext";
 import { useCategorias } from "../contexts/CategoriasContext";
 import { useContas } from "../contexts/ContasContext";
@@ -81,7 +86,12 @@ export default function TelaEditarTransacao({ navigation, route }) {
   }
 
   function validar() {
-    if (!id_categoria || !id_conta) {
+    if (
+      id_categoria == null ||
+      id_categoria === "" ||
+      id_conta == null ||
+      id_conta === ""
+    ) {
       return "Selecione uma categoria e uma conta.";
     }
 
@@ -97,7 +107,10 @@ export default function TelaEditarTransacao({ navigation, route }) {
 
     const transacaoFormulario = {
       id: transacao?.id ?? String(Date.now()),
-      valor,
+      valor:
+        String(id_categoria) === String(ID_RENDA_A_ATRIBUIR)
+          ? Math.abs(Number(valor))
+          : valor,
       memo,
       beneficiario,
       id_categoria,
@@ -168,12 +181,12 @@ export default function TelaEditarTransacao({ navigation, route }) {
       <Text style={styles.label}>Data</Text>
       {Platform.OS === "web"
         ? createElement("input", {
-            type: "date",
-            value: data,
-            onChange: (evento) => setData(evento.target.value),
-            "aria-label": "Data da transação",
-            style: styles.campoDataWeb,
-          })
+          type: "date",
+          value: data,
+          onChange: (evento) => setData(evento.target.value),
+          "aria-label": "Data da transação",
+          style: styles.campoDataWeb,
+        })
         : (
           <TouchableOpacity
             style={styles.botaoData}
@@ -221,6 +234,24 @@ export default function TelaEditarTransacao({ navigation, route }) {
       </TouchableOpacity>
 
       <Text style={styles.label}>Categoria</Text>
+
+      <TouchableOpacity
+        onPress={() => {
+          setId_categoria(ID_RENDA_A_ATRIBUIR);
+          setErro("");
+        }}
+        style={{
+          padding: 12,
+          marginBottom: 6,
+          borderRadius: 8,
+          backgroundColor:
+            String(id_categoria) === String(ID_RENDA_A_ATRIBUIR)
+              ? "#356859"
+              : "#28292e",
+        }}
+      >
+        <Text style={{ color: "#fff" }}>💰 {NOME_RENDA_A_ATRIBUIR}</Text>
+      </TouchableOpacity>
 
       {categorias.map((categoria) => (
         <TouchableOpacity

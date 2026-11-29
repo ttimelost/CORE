@@ -3,8 +3,8 @@ import { criarDao } from './criarDAO'
 const atribuicaoDao = criarDao('atribuicoes', [
   "id_categoria",
   "mes",
-  "quantia",
+  "valor",
 ]);
 
-export const { inciarTabela, inserir, listarTodos, apagar, atualizar } =
+export const { iniciarTabela, inserir, listarTodos, apagar, atualizar } =
   atribuicaoDao;

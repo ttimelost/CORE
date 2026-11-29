@@ -23,8 +23,9 @@ export function useColecaoDAO(dao, nome_no_erro) {
   }, [dao, nome_no_erro]);
 
   async function adicionar(registro) {
-    await dao.inserir(registro);
+    const resultado = await dao.inserir(registro);
     await atualizarLista();
+    return resultado.lastInsertRowId;
   }
 
   async function editar(registro) {

@@ -27,7 +27,7 @@ export default function ComponenteCategoria({ categoria, navigation }) {
   const {
     icone,
     nome,
-    tipoAlvo,
+    //tipoAlvo,
     alvo,
     atribuido,
     gasto } = categoria /* Encapsulei esse cocô por que senão fica uma bosta  */

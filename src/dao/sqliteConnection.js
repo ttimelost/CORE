@@ -1,4 +1,8 @@
 import * as SQLite from "expo-sqlite";
+import {
+  ID_RENDA_A_ATRIBUIR,
+  NOME_RENDA_A_ATRIBUIR,
+} from "../utils/categoriasSistema";
 
 const DATABASE_NAME = "core.db";
 
@@ -73,7 +77,7 @@ async function inicializarBanco(database) {
       memo TEXT
     );
 
-    CREATE TABLE atribuicoes (
+    CREATE TABLE IF NOT EXISTS atribuicoes (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   id_categoria INTEGER NOT NULL,
   mes TEXT NOT NOT NULL,
@@ -101,6 +105,13 @@ async function inicializarBanco(database) {
       RENAME COLUMN rotulo TO nome;
     `);
   }
+
+  await database.runAsync(
+    `INSERT OR IGNORE INTO categorias
+      (id, nome, icone, alvo, tipoAlvo, atribuido, grupo)
+     VALUES (?, ?, ?, 0, 0, 0, ?);`,
+    [ID_RENDA_A_ATRIBUIR, NOME_RENDA_A_ATRIBUIR, "💰", "Sistema"]
+  );
 
   if (
     nomesColunasCategoria.has("titulo") &&
