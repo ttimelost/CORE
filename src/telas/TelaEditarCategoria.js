@@ -121,7 +121,7 @@ export default function TelaEditarCategoria({ navigation, route }) {
       <Text style={styles.label}>Alvo</Text>
       <TextInput
         style={styles.input}
-        value={Alvo}
+        value={alvo}
         onChangeText={setAlvo}
         keyboardType="numeric"
       />

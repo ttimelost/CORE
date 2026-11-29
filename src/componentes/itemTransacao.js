@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import {
   ID_RENDA_A_ATRIBUIR,
   NOME_RENDA_A_ATRIBUIR,
-} from "..utils/categoriasSistema"
+} from "../utils/categoriasSistema";
 
 export default function ItemTransacao({ transacao, navigation }) {
   const categoria =
