@@ -13,7 +13,6 @@ import { useContas } from "../contexts/ContasContext";
 
 export default function TelaEditarConta({ navigation, route }) {
   const { adicionarConta, editarConta, removerConta } = useContas();
-
   const conta = route?.params?.conta;
 
   const editando = !!conta;
@@ -27,32 +26,32 @@ export default function TelaEditarConta({ navigation, route }) {
     }
 
     const contaFormulario = {
-      id: conta?.id ?? String(Date.now()),
+      id: conta?.id,
       nome: nome.trim(),
       tipo: conta?.tipo ?? 0,
     };
 
     try {
       if (editando) {
-        await editarConta(contaFormulario)
+        editarConta(contaFormulario)
       } else {
         await adicionarConta(contaFormulario)
       }
       navigation.goBack();
-    } catch (error) {
+    } catch (erro) {
       console.error("Não foi possível salvar a conta.", error);
       Alert.alert("Erro ao salvar", "Não foi possível salvar a conta.");
     }
   };
 
-  async function handleRemover() { // precisa ou refatorar isso ou colocar essa linha debaixo em outro lugar, porque o nome da funcao nao ta descritivo
+  async function handleRemover() {
     if (!conta) return;
 
     try {
       await removerConta(conta.id);
       navigation.goBack();
-    } catch (error) {
-      console.error("Não foi possível remover a conta.", error);
+    } catch (erro) {
+      console.error("Não foi possível remover a conta.", erro);
       Alert.alert("Erro ao remover", "Não foi possível remover a conta.");
     }
   }
@@ -66,6 +65,7 @@ export default function TelaEditarConta({ navigation, route }) {
         <Text>
           {editando ? "Editar Conta" : "Nova conta"}
         </Text>
+
         <TouchableOpacity
           onPress={() => navigation.goBack()}>
           <Text>Voltar</Text>
@@ -89,6 +89,7 @@ export default function TelaEditarConta({ navigation, route }) {
     </ScrollView>
   )
 }
+
 
 const styles = StyleSheet.create({
   container: {

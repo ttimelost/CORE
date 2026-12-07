@@ -1,8 +1,9 @@
 export function mesmoMes(data, referencia = new Date()) {
   let dataComparada;
 
-  if (typeof data === "string" && /^\d{4}-\d{2}-\d{2}$/.test(data)) { //AAAA-MM-DD
-    const [ano, mes, dia] = data.split("-").map(Number); // AAAA, MM, DD
+  if (typeof data == "string" && /^\d{4}-\d{2}-\d{2}$/.test(data)) { //AAAA-MM-DD
+
+    const [ano, mes, dia] = data.split("-").map(Number) // AAAA, MMM, DD
     dataComparada = new Date(ano, mes - 1, dia); // data de verdade, janeiro seria mes 0
 
     if (
@@ -17,36 +18,45 @@ export function mesmoMes(data, referencia = new Date()) {
   }
 
   return (
-    !Number.isNaN(dataComparada.getTime()) && // a data precisa ser válida
-    dataComparada.getMonth() === referencia.getMonth() &&
-    dataComparada.getFullYear() === referencia.getFullYear()
+    !Number.isNaN(dataComparada.getTime()) && // não é vazia
+    dataComparada.getMonth() === referencia.getMonth() && //    mesmo mês
+    dataComparada.getFullYear() === referencia.getFullYear() // do mesmo ano
   );
 }
 
-export function somarTransacoesDoMes(transacoes, idCampo, id, referencia) {
+export function somarValoresDasTransacoesDoMes(transacoes, idCampo, id, referencia) {
+  return transacoes.filter(
+    (transacao) =>
+      String(transacao[idCampo]) === String(id) &&
+      mesmoMes(transacao.data, referencia)
+  ).reduce(
+    (total, transacao) => total + Number(transacao.valor || 0), 0);
+}
+
+export function somarSaldoDaConta(transacoes, idConta) {
   return transacoes
-    .filter(
-      (transacao) =>
-        String(transacao[idCampo]) === String(id) &&
-        mesmoMes(transacao.data, referencia)
+    .filter((transacao) =>
+      String(transacao.id_conta) === String(idConta)
     )
-    .reduce((total, transacao) => total + Number(transacao.valor || 0), 0);
+    .reduce(
+      (total, transacao) => total + Number(transacao.valor || 0),
+      0
+    );
 }
 
 export function somarGastosDoMes(transacoes, idCampo, id, referencia) {
-  return transacoes
-    .filter(
-      (transacao) =>
-        String(transacao[idCampo]) === String(id) &&
-        mesmoMes(transacao.data, referencia)
-    )
-    .reduce(
-      (total, transacao) =>
-        total + (Number(transacao.valor) < 0
-          ? Math.abs(Number(transacao.valor))
-          : 0),
-      0
-    )
+  return transacoes.filter(
+    (transacao) =>
+      String(transacao[idCampo]) == String(id) &&
+      mesmoMes(transacao.data, referencia)
+
+  ).reduce(
+    (total, transacao) =>
+      total + (Number(transacao.valor) < 0 ?
+        Math.abs(Number(transacao.valor))
+        : 0),
+    0
+  )
 }
 
 export function mesAtual(referencia = new Date()) {

@@ -7,11 +7,7 @@ import {
 } from "react-native";
 
 import { useContas } from "../contexts/ContasContext";
-
-const formatarMoeda = new Intl.NumberFormat("pt-BR", {
-  style: "currency",
-  currency: "BRL",
-});
+import { formatarMoeda } from "../utils/formatarMoeda";
 
 export default function TelaContas({ navigation }) {
   const { contas } = useContas();
@@ -30,20 +26,23 @@ export default function TelaContas({ navigation }) {
 
       <FlatList
         data={contas}
-        keyExtractor={(item) => String(item.id)}
+        keyExtractor={(conta) => String(conta.id)}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.lista}
-        ListEmptyComponent={<Text style={styles.vazio}>Nenhuma conta cadastrada.</Text>}
         renderItem={({ item }) => (
           <TouchableOpacity
-            style={styles.card}
+            style={styles.conta}
             onPress={() => navigation.navigate("EditarConta", { conta: item })}
           >
             <View>
               <Text style={styles.nome}>{item.nome}</Text>
+              {item.tipo ? <Text style={styles.tipo}>{item.tipo}</Text> : null}
             </View>
-            <Text style={styles.quantia}>
-              {formatarMoeda.format(item.quantia ?? 0)}
+            <Text style={[
+              styles.saldo,
+              item.saldo < 0 ? styles.saldoNegativo : null,
+            ]}>
+              {formatarMoeda(item.saldo)}
             </Text>
           </TouchableOpacity>
         )}
@@ -86,7 +85,7 @@ const styles = StyleSheet.create({
   lista: {
     paddingBottom: 28,
   },
-  card: {
+  conta: {
     backgroundColor: "#28292e",
     borderRadius: 8,
     marginVertical: 6,
@@ -100,14 +99,17 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "700",
   },
-  quantia: {
+  tipo: {
+    color: "#aaa",
+    fontSize: 13,
+    marginTop: 4,
+  },
+  saldo: {
     color: "#fff",
     fontSize: 16,
     fontWeight: "700",
   },
-  vazio: {
-    color: "#aaa",
-    textAlign: "center",
-    marginTop: 24,
+  saldoNegativo: {
+    color: "#ff6b6b",
   },
 });

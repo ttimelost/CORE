@@ -6,47 +6,49 @@ import {
   SectionList,
   TouchableOpacity,
 } from "react-native";
-import ComponenteCategoria from "../componentes/componenteCategoria";
-import ComponenteSuperCategoria from "../componentes/componenteSuperCategoria";
+import Categoria from "../componentes/Categoria";
+import GrupoCategoria from "../componentes/GrupoCategoria";
 import { useCategorias } from "../contexts/CategoriasContext";
 
 export default function TelaCategorias({ navigation }) {
   const { categorias } = useCategorias();
 
-  const sections = Array.from(new Set(categorias.map((item) => item.grupo))).map(
-    (grupo) => ({
-      grupo,
-      data: categorias.filter((item) => item.grupo === grupo),
-    })
-  );
+  const secoes = Array.from(new Set(categorias.map(
+    (item) => item.grupo))).map(
+      (grupo) => ({
+        grupo,
+        data: categorias.filter((item) => item.grupo === grupo),
+      })
+    );
 
   return (
     <View style={styles.container}>
       <View style={{ alignItems: "left" }}>
-        <Text style={styles.titulo}>Temporario</Text>
+        <Text style={styles.titulo}>Categorias</Text>
       </View>
 
       <TouchableOpacity
         style={styles.botaoAdicionar}
-        onPress={() => navigation.navigate("EditarCategoria")}
-      >
+        onPress={() => navigation.navigate("EditarCategoria")}>
+
         <Text style={styles.textoBotaoAdicionar}>Adicionar</Text>
+
       </TouchableOpacity>
 
       <SectionList
         showsVerticalScrollIndicator={false}
-        sections={sections}
+        sections={secoes}
         keyExtractor={(item) => String(item.id)}
-        style={styles.list}
-        contentContainerStyle={styles.contentList}
+        style={styles.lista}
+        contentContainerStyle={styles.conteudoLista}
         renderSectionHeader={({ section }) => (
-          <ComponenteSuperCategoria
+          <GrupoCategoria
             grupo={section.grupo}
             navigation={navigation}
           />
         )}
         renderItem={({ item }) => (
-          <ComponenteCategoria
+          <Categoria
             categoria={item}
             navigation={navigation}
           />
@@ -83,11 +85,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "bold",
   },
-  list: {
+  lista: {
     width: "90%",
     marginBottom: 50,
   },
-  contentList: {
+  conteudoLista: {
     paddingBottom: 24,
   },
 });

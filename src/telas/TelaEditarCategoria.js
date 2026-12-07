@@ -25,29 +25,32 @@ export default function TelaEditarCategoria({ navigation, route }) {
   const editando = !!categoria;
   const atribuicaoAtual = atribuicoes.find(
     (item) =>
-      String(item.id_categoria) === String(categoria?.id) &&
-      String(item.mes) === String(mesAtual)
+      String(item.id_categoria) == String(categoria?.id) &&
+      String(item.mes) == String(mesAtual)
   );
 
-  const [icone, setIcone] = useState(categoria?.icone ?? "");
   const [nome, setNome] = useState(categoria?.nome ?? "");
   const [grupo, setGrupo] = useState(categoria?.grupo ?? "");
   const [valorAtribuir, setValorAtribuir] = useState(
     String(atribuicaoAtual?.valor ?? 0)
   );
+
+
   const [alvo, setAlvo] = useState(
     categoria?.alvo == null ? "" : String(categoria.alvo)
   );
 
+
   const handleSalvar = async () => {
+
     const valorAtribuido = Number(valorAtribuir);
     if (!Number.isFinite(valorAtribuido) || valorAtribuido < 0) {
       Alert.alert("Valor inválido", "Informe um valor atribuído igual ou maior que zero.");
       return;
     }
+
     const categoriaFormulario = {
       ...(categoria?.id == null ? {} : { id: categoria.id }),
-      icone,
       nome,
       grupo,
       tipoAlvo: categoria?.tipoAlvo ?? 0,
@@ -58,7 +61,9 @@ export default function TelaEditarCategoria({ navigation, route }) {
     };
 
     try {
+
       let idCategoria = categoria?.id;
+
       if (editando) {
         await editarCategoria(categoriaFormulario);
       } else {
@@ -69,6 +74,7 @@ export default function TelaEditarCategoria({ navigation, route }) {
         await atribuir(idCategoria, mesAtual, valorAtribuido);
       }
       navigation.goBack();
+
     } catch (erro) {
       console.error("Não foi possível salvar a categoria.", erro);
       Alert.alert("Erro ao salvar", "Não foi possível salvar a categoria e sua atribuição.");
@@ -96,13 +102,6 @@ export default function TelaEditarCategoria({ navigation, route }) {
           <Text style={{ color: "#fff", fontSize: 16 }}>Voltar</Text>
         </TouchableOpacity>
       </View>
-
-      <Text style={styles.label}>Ícone</Text>
-      <TextInput
-        style={styles.input}
-        value={icone}
-        onChangeText={setIcone}
-      />
 
       <Text style={styles.label}>Nome</Text>
       <TextInput

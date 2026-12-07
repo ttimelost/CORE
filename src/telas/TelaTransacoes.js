@@ -6,7 +6,7 @@ import {
   FlatList,
 } from "react-native";
 import React from "react";
-import ItemTransacao from "../componentes/itemTransacao";
+import Transacao from "../componentes/Transacao";
 import { useTransacoes } from "../contexts/TransacoesContext";
 
 export default function TelaTransacoes({ navigation }) {

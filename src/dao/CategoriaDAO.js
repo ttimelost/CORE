@@ -3,7 +3,6 @@ import { criarDao } from "./criarDAO";
 const categoriaDao = criarDao("categorias", [
   "grupo",
   "nome",
-  "icone",
   "alvo",
   "tipoAlvo",
   "atribuido",

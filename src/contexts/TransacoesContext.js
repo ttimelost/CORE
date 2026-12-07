@@ -1,6 +1,6 @@
 import React, { createContext, useContext } from "react";
-import * as TransacaoDAO from "../dao/transacoes";
-import { useColecaoDAO } from "./useColecaoDAO";
+import * as TransacaoDAO from "../dao/TransacaoDAO";
+import { useCRUD } from "./useCRUD";  
 
 const TransacoesContext = createContext();
 
@@ -10,7 +10,7 @@ export function TransacoesProvider({ children }) {
     adicionar: adicionarTransacao,
     editar: editarTransacao,
     remover: removerTransacao,
-  } = useColecaoDAO(TransacaoDAO, "as transações");
+  } = useCRUD(TransacaoDAO, "as transações");
 
   return (
     <TransacoesContext.Provider

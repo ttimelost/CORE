@@ -1,27 +1,27 @@
 import { useState } from "react";
-import { StyleSheet, Text, View, Image, TextInput, TouchableOpacity } from "react-native";
+import { StyleSheet, Text, View, Image, TextInput, TouchableOpacity, Alert } from "react-native";
 
 export default function TelaRegistro({ navigation }) {
-  const [password, setPassword] = useState("");
-  const [erro, setErro] = useState(undefined);
+    const [password, setPassword] = useState("");
+    const [erro, setErro] = useState(undefined); //TODO: salvamento real pra DB
 
-  function validar() {
-    if (password.length < 6)
-      return "Erro: Senha muito pequena";
-  }
-
-  function salvar() {
-    const mensagemErro = validar();
-
-    setErro(mensagemErro);
-
-    if (!mensagemErro) {
-      alert("Senha registrada!")
-      navigation.navigate("Principal")
+    function validar() { // TODO: Validação melhor
+        if (password.length < 6)
+            return "Erro: Senha muito pequena";
     }
-  }
 
-  return (
+    function salvar() {
+        const mensagemErro = validar();
+
+        setErro(mensagemErro);
+
+        if (!mensagemErro) {
+            Alert.alert("Senha registrada!")
+            navigation.navigate("Principal") //renomear pra categorias? depois mudar pra um home mesmo, tipo com informação util e tals
+        }
+    }
+
+    return (
     <View style={styles.container}>
       <View style={styles.tudo}>
         <Text style={styles.dica}>Senha</Text>

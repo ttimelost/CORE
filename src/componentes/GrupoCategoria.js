@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 
-export default function ComponenteSuperCategoria({ grupo, navigation }) {
+export default function GrupoCategoria({ grupo, navigation }) {
   return (
     <View>
       <Text style={styles.titulo}>{grupo}</Text>

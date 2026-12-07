@@ -1,4 +1,4 @@
-import { abrirBanco } from "./sqliteConnection"
+import { abrirBanco } from "./sqliteConexao"
 
 export function criarDao(tabela, campos) {
   return {
@@ -8,8 +8,8 @@ export function criarDao(tabela, campos) {
 
     async inserir(registro) {
       const db = await abrirBanco();
-      const colunas = campos.join(", "); // separa todos por virgula
-      const valores = campos.map(() => "?").join(", "); // cada campo vira "?"
+      const colunas = campos.join(", ");
+      const valores = campos.map(() => "?").join(", ");
 
       return db.runAsync(
         `INSERT INTO ${tabela} (${colunas}) VALUES (${valores});`,
@@ -30,11 +30,9 @@ export function criarDao(tabela, campos) {
       return db.runAsync(`DELETE FROM ${tabela} WHERE id = ?;`, [id]); //aqui não precisa porque a gente sempre apaga mpor id
     },
 
-
-
     async atualizar(registro) {
       const db = await abrirBanco();
-      // para cada campo, tempos campo = ?,
+      // para cada campo, teremos campo = ?,
       const atualizacoes = campos.map((campo) => `${campo} = ?`).join(", ");
 
       return db.runAsync(

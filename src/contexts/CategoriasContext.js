@@ -1,5 +1,5 @@
 import React, { createContext, useContext } from "react";
-import * as CategoriaDAO from "../dao/categoria";
+import * as CategoriaDAO from "../dao/CategoriaDAO";
 import { useTransacoes } from "./TransacoesContext";
 import {
   mesAtual,
@@ -8,9 +8,8 @@ import {
   somarGastosDoMes,
   somarSaldoContas,
 } from "../utils/mesmoMes";
-import { useColecaoDAO } from "./useColecaoDAO";
+import { useCRUD } from "./useCRUD";
 import { useAtribuidos } from "./AtribuidosContext";
-import { ID_RENDA_A_ATRIBUIR } from "../utils/categoriasSistema";
 
 const CategoriasContext = createContext();
 
@@ -20,16 +19,17 @@ export function CategoriasProvider({ children }) {
     adicionar: adicionarCategoria,
     editar: editarCategoria,
     remover: removerCategoria,
-  } = useColecaoDAO(CategoriaDAO, "as categorias");
+  } = useCRUD(CategoriaDAO, "as categorias");
+
   const categorias = todasCategorias.filter(
-    (categoria) => String(categoria.id) !== String(ID_RENDA_A_ATRIBUIR)
+    (categoria) => String(categoria.id) !== String(0) // id mágico para ready to assign
   );
+
   const { transacoes } = useTransacoes();
   const { atribuicoes } = useAtribuidos();
 
   const hoje = new Date();
   const mes = mesAtual(hoje);
-
 
   const categoriasComGasto = categorias.map((categoria) => {
     const gasto = somarGastosDoMes(

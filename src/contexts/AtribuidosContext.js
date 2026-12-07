@@ -1,6 +1,6 @@
 import React, { createContext, useContext } from "react";
-import * as AtribuicaoDAO from '../dao/atribuicao'
-import { useColecaoDAO } from './useColecaoDAO'
+import * as AtribuicaoDAO from '../dao/AtribuicaoDAO'
+import { useCRUD } from "./useCRUD";
 
 const AtribuidosContext = createContext();
 
@@ -10,21 +10,21 @@ export function AtribuidosProvider({ children }) {
     adicionar,
     editar,
     remover,
-  } = useColecaoDAO(AtribuicaoDAO, "as atribuições")
+  } = useCRUD(AtribuicaoDAO, "as atribuições")
 
   async function atribuir(id_categoria, mes, valor) {
-    const atribuicaoExistente = atribuicoes.find(
+    const atribuicaoExistente = atribuicoes.find( // não seria melhor isso em sql?
       (atribuicao) =>
         String(atribuicao.id_categoria) == String(id_categoria) &&
         String(atribuicao.mes) == String(mes)
     );
 
-    if (atribuicaoExistente) {
+    if (atribuicaoExistente){
       await editar({
         ...atribuicaoExistente,
         valor,
       });
-      return;
+    return;
     }
 
     await adicionar({ id_categoria, mes, valor })
@@ -32,19 +32,19 @@ export function AtribuidosProvider({ children }) {
 
   return (
     <AtribuidosContext.Provider
-      value={{atribuicoes, atribuir, removerAtribuicao: remover}}
-      >
+    value={{
+      atribuicoes,
+      atribuir,
+      removerAtribuicao: remover
+    }}
+    >
       {children}
     </AtribuidosContext.Provider>
-  );
+  )
+
 }
 
 export function useAtribuidos() {
   const contexto = useContext(AtribuidosContext);
-
-  if (!contexto) {
-    throw new Error("useAtribuidos deve ser usado dentro de AtribuidosProvider.");
-  }
-
   return contexto;
 }

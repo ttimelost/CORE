@@ -1,48 +1,43 @@
 import React, { createContext, useContext } from "react";
-import * as ContaDAO from "../dao/conta";
+import * as ContaDAO from "../dao/ContaDao";
 import { useTransacoes } from "./TransacoesContext";
-import { somarTransacoesDoMes } from "../utils/mesmoMes";
-import { useColecaoDAO } from "./useColecaoDAO";
+import { somarSaldoDaConta } from "../utils/mesmoMes"
+import { useCRUD } from "./useCRUD";
 
 const ContasContext = createContext();
 
 export function ContasProvider({ children }) {
+
   const {
     itens: contas,
     adicionar: adicionarConta,
     editar: editarConta,
     remover: removerConta,
-  } = useColecaoDAO(ContaDAO, "as contas");
+  } = useCRUD(ContaDAO, "as contas");
+
   const { transacoes } = useTransacoes();
 
-  const hoje = new Date();
-
-  const contasComQuantia = contas.map((conta) => {
-    const quantia = somarTransacoesDoMes(
-      transacoes,
-      "id_conta",
-      conta.id,
-      hoje
-    );
+  const contasComSaldo = contas.map((conta) => {
+    const saldo = somarSaldoDaConta(transacoes, conta.id);
 
     return {
       ...conta,
-      quantia,
+      saldo
     };
   });
 
-  return (
+  return(
     <ContasContext.Provider
-      value={{
-        contas: contasComQuantia,
-        adicionarConta,
-        editarConta,
-        removerConta,
-      }}
+    value={{
+      contas: contasComSaldo,
+      adicionarConta,
+      editarConta,
+      removerConta,
+    }}
     >
       {children}
     </ContasContext.Provider>
-  );
+  )
 }
 
 export function useContas() {

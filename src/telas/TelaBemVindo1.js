@@ -1,41 +1,41 @@
-import {View, Text, ImageBackground, TouchableOpacity, StyleSheet} from "react-native";
+import { View, Text, ImageBackground, TouchableOpacity, StyleSheet } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import TelaRegistro from "./TelaRegistro";
 
 export default function TelaBemVindo1({ navigation }) {
-    return (
+  return (
 
-        <View style={styles.container}>
-            <ImageBackground style ={styles.imagem} source={require("../../assets/images/fundobonito2.jpg")}
-             resizeMode="cover">
+    <View style={styles.container}>
+      <ImageBackground style={styles.imagem} source={require("../../assets/images/fundobonito2.jpg")}
+        resizeMode="cover">
 
-                <Svg width="100%" height={100} style={styles.svg} viewBox="0 0 400 100">
-                    <Path
-                        d="
+        <Svg width="100%" height={100} style={styles.svg} viewBox="0 0 400 100">
+          <Path
+            d="
                           M-100 100
                           C100 0 300 0 500 100
                           L400 100
                           L0 100
                           Z
                         "
-                        fill="#121315" />
-                </Svg>
-            </ImageBackground>
+            fill="#121315" />
+        </Svg>
+      </ImageBackground>
 
-            <View style={styles.conteudo}>
-                <View style={styles.card}>
-                    <Text style={styles.titulo}> Bem vindo ao CORE </Text>
+      <View style={styles.conteudo}>
+        <View style={styles.card}>
+          <Text style={styles.titulo}> Bem vindo ao CORE </Text>
 
-                    <Text style={styles.descricao}> bem bidno ouv projeto binfal</Text>
-                </View>
-
-                <TouchableOpacity style={styles.botao} onPress={() => navigation.navigate('Registro')}>
-                    <Text style={styles.botaoTexto}> Avançar → </Text>
-                </TouchableOpacity>
-            </View>
+          <Text style={styles.descricao}> bem bidno ouv projeto binfal</Text>
         </View>
 
-    )
+        <TouchableOpacity style={styles.botao} onPress={() => navigation.navigate('Registro')}>
+          <Text style={styles.botaoTexto}> Avançar → </Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+
+  )
 }
 
 const styles = StyleSheet.create({

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-export function useColecaoDAO(dao, nome_no_erro) {
+export function useCRUD(dao, nome_no_erro) {
   const [itens, setItens] = useState([]);
 
   async function atualizarLista() {
@@ -14,8 +14,8 @@ export function useColecaoDAO(dao, nome_no_erro) {
         let registrosSalvos = await dao.listarTodos();
 
         setItens(registrosSalvos);
-      } catch (error) {
-        console.error(`Não foi possível carregar ${nome_no_erro} do SQLite.`, error);
+      } catch (erro) {
+        console.error(`Não foi possível carregar ${nome_no_erro} do SQLite.`, erro);
       }
     }
 
