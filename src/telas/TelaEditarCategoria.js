@@ -94,12 +94,12 @@ export default function TelaEditarCategoria({ navigation, route }) {
 
   return (
     <View style={styles.container}>
-      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+      <View style={styles.cabecalho}>
         <Text style={styles.nome}>
           {editando ? "Editar categoria" : "Nova categoria"}
         </Text>
         <TouchableOpacity style={styles.botaoVoltar} onPress={() => navigation.goBack()}>
-          <Text style={{ color: "#fff", fontSize: 16 }}>Voltar</Text>
+          <Text style={styles.textoVoltar}>Voltar</Text>
         </TouchableOpacity>
       </View>
 
@@ -158,6 +158,12 @@ const styles = StyleSheet.create({
     padding: 20,
   },
 
+  cabecalho: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+
   nome: {
     color: "#fff",
     fontSize: 24,
@@ -171,6 +177,11 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 8,
     color: "#fff",
+  },
+
+  textoVoltar: {
+    color: "#fff",
+    fontSize: 16,
   },
 
   label: {

@@ -23,9 +23,7 @@ export default function TelaCategorias({ navigation }) {
 
   return (
     <View style={styles.container}>
-      <View style={{ alignItems: "left" }}>
-        <Text style={styles.titulo}>Categorias</Text>
-      </View>
+      <Text style={styles.titulo}>Categorias</Text>
 
       <TouchableOpacity
         style={styles.botaoAdicionar}

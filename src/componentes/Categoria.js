@@ -39,11 +39,11 @@ export default function Categoria({ categoria, navigation }) {
 		>
 			<View style={styles.cardContainer}>
 
-				<View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 30 }}>
+				<View style={styles.cardHeader}>
 					<Text style={styles.cardTitle}>{icone} {nome}</Text>
 				</View>
 
-				<View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 10 }}>
+				<View style={styles.metricas}>
 					<Text style={styles.cardBody}>Disponível: {formatarMoeda(atribuido - gasto)}</Text>
 					<Text style={styles.cardBody}>Atribuído: {formatarMoeda(atribuido)}</Text>
 					<Text style={styles.cardBody}>Alvo: {formatarMoeda(alvo)}</Text>
@@ -52,7 +52,7 @@ export default function Categoria({ categoria, navigation }) {
 
 				<BarraProgresso alvo={alvo} atribuido={atribuido} gasto={gasto} />
 
-				<View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 10 }}>
+				<View style={styles.statusContainer}>
 					<Text style={styles.cardBody}>{statusMeta(alvo, atribuido)}</Text>
 				</View>
 
@@ -78,17 +78,26 @@ const styles = StyleSheet.create({
 		marginBottom: 4,
 		color: "#fff",
 	},
-
+	cardHeader: {
+		flexDirection: "row",
+		justifyContent: "space-between",
+		marginBottom: 24,
+	},
+	metricas: {
+		flexDirection: "row",
+		flexWrap: "wrap",
+		columnGap: 12,
+		rowGap: 6,
+		marginBottom: 10,
+	},
 	cardBody: {
 		fontSize: 14,
 		color: "#fff",
 		padding: 2,
 	},
-
-	botao_remover: {
-		borderRadius: 10,
-		backgroundColor: 'red',
-		padding: 5
-	}
-
+	statusContainer: {
+		flexDirection: "row",
+		justifyContent: "space-between",
+		marginTop: 10,
+	},
 });
