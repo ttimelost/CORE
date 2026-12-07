@@ -1,15 +1,7 @@
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import BarraProgresso from "./BarraProgresso";
-
-const formatarReal = new Intl.NumberFormat("pt-BR", {
-	style: "currency",
-	currency: "BRL",
-});
-
-function formatarMoeda(valor) {
-	return formatarReal.format(valor ?? 0);
-}
+import { formatarMoeda } from "../utils/formatarMoeda";
 
 function statusMeta(alvo, atribuido) {
 	if (alvo === atribuido) {
@@ -23,6 +15,17 @@ function statusMeta(alvo, atribuido) {
 	return `Faltam ${formatarMoeda(alvo - atribuido)}`;
 }
 
+function Valor({ rotulo, valor }) {
+	return (
+		<View style={styles.valor}>
+			<Text style={styles.rotulo}>{rotulo}</Text>
+			<Text style={styles.cardBody} numberOfLines={1} adjustsFontSizeToFit>
+				{formatarMoeda(valor)}
+			</Text>
+		</View>
+	);
+}
+
 export default function Categoria({ categoria, navigation }) {
 	const {
 		icone,
@@ -33,28 +36,34 @@ export default function Categoria({ categoria, navigation }) {
 		gasto
 	} = categoria
 
+	const disponivel = atribuido - gasto;
+
 	return (
 		<TouchableOpacity
+			activeOpacity={0.8}
 			onPress={() => navigation.navigate("EditarCategoria", { categoria })}
 		>
 			<View style={styles.cardContainer}>
 
-				<View style={styles.cardHeader}>
-					<Text style={styles.cardTitle}>{icone} {nome}</Text>
+				<View style={styles.topo}>
+					<Text style={styles.cardTitle} numberOfLines={1}>{icone} {nome}</Text>
+					<Text
+						style={[styles.disponivel, disponivel < 0 ? styles.disponivelNegativo : null]}
+						numberOfLines={1}
+					>
+						{formatarMoeda(disponivel)}
+					</Text>
 				</View>
 
-				<View style={styles.metricas}>
-					<Text style={styles.cardBody}>Disponível: {formatarMoeda(atribuido - gasto)}</Text>
-					<Text style={styles.cardBody}>Atribuído: {formatarMoeda(atribuido)}</Text>
-					<Text style={styles.cardBody}>Alvo: {formatarMoeda(alvo)}</Text>
-					<Text style={styles.cardBody}>Gasto: {formatarMoeda(gasto)}</Text>
+				<View style={styles.valores}>
+					<Valor rotulo="Atribuído" valor={atribuido} />
+					<Valor rotulo="Alvo" valor={alvo} />
+					<Valor rotulo="Gasto" valor={gasto} />
 				</View>
 
 				<BarraProgresso alvo={alvo} atribuido={atribuido} gasto={gasto} />
 
-				<View style={styles.statusContainer}>
-					<Text style={styles.cardBody}>{statusMeta(alvo, atribuido)}</Text>
-				</View>
+				<Text style={styles.status}>{statusMeta(alvo, atribuido)}</Text>
 
 			</View>
 		</TouchableOpacity>
@@ -66,38 +75,52 @@ const styles = StyleSheet.create({
 		backgroundColor: "#28292e",
 		padding: 16,
 		borderRadius: 8,
-		marginVertical: 10,
+		marginVertical: 8,
 		shadowColor: "#000",
 		shadowOpacity: 0.1,
 		shadowRadius: 4,
 		elevation: 3,
 	},
+	topo: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+		marginBottom: 14,
+	},
 	cardTitle: {
+		flex: 1,
 		fontSize: 16,
 		fontWeight: "bold",
-		marginBottom: 4,
 		color: "#fff",
+		marginRight: 12,
 	},
-	cardHeader: {
-		flexDirection: "row",
-		justifyContent: "space-between",
-		marginBottom: 24,
+	disponivel: {
+		fontSize: 16,
+		fontWeight: "bold",
+		color: "#86EFAC",
 	},
-	metricas: {
+	disponivelNegativo: {
+		color: "#ff6b6b",
+	},
+	valores: {
 		flexDirection: "row",
-		flexWrap: "wrap",
-		columnGap: 12,
-		rowGap: 6,
-		marginBottom: 10,
+		marginBottom: 12,
+	},
+	valor: {
+		flex: 1,
+	},
+	rotulo: {
+		fontSize: 12,
+		color: "#aaa",
+		marginBottom: 2,
 	},
 	cardBody: {
 		fontSize: 14,
 		color: "#fff",
-		padding: 2,
 	},
-	statusContainer: {
-		flexDirection: "row",
-		justifyContent: "space-between",
+	status: {
+		fontSize: 13,
+		color: "#d0d4dd",
 		marginTop: 10,
 	},
 });

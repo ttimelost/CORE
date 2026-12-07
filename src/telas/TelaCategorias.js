@@ -6,6 +6,7 @@ import {
   SectionList,
   TouchableOpacity,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import Categoria from "../componentes/Categoria";
 import GrupoCategoria from "../componentes/GrupoCategoria";
 import { useCategorias } from "../contexts/CategoriasContext";
@@ -22,16 +23,16 @@ export default function TelaCategorias({ navigation }) {
     );
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.titulo}>Categorias</Text>
-
-      <TouchableOpacity
-        style={styles.botaoAdicionar}
-        onPress={() => navigation.navigate("EditarCategoria")}>
-
-        <Text style={styles.textoBotaoAdicionar}>Adicionar</Text>
-
-      </TouchableOpacity>
+    <SafeAreaView style={styles.container} edges={["top"]}>
+      <View style={styles.header}>
+        <Text style={styles.titulo}>Categorias</Text>
+        <TouchableOpacity
+          style={styles.botaoAdicionar}
+          onPress={() => navigation.navigate("EditarCategoria")}
+        >
+          <Text style={styles.textoBotaoAdicionar}>Adicionar</Text>
+        </TouchableOpacity>
+      </View>
 
       <SectionList
         showsVerticalScrollIndicator={false}
@@ -39,6 +40,7 @@ export default function TelaCategorias({ navigation }) {
         keyExtractor={(item) => String(item.id)}
         style={styles.lista}
         contentContainerStyle={styles.conteudoLista}
+        stickySectionHeadersEnabled={false}
         renderSectionHeader={({ section }) => (
           <GrupoCategoria
             grupo={section.grupo}
@@ -51,8 +53,13 @@ export default function TelaCategorias({ navigation }) {
             navigation={navigation}
           />
         )}
+        ListEmptyComponent={
+          <Text style={styles.vazio}>
+            Nenhuma categoria ainda. Toque em Adicionar para criar a primeira.
+          </Text>
+        }
       />
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -60,16 +67,21 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#121315",
+    paddingHorizontal: 20,
+  },
+  header: {
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 5,
-    paddingVertical: 24,
+    justifyContent: "space-between",
+    marginTop: 16,
+    marginBottom: 8,
   },
   titulo: {
+    flexShrink: 1,
     fontWeight: "bold",
-    fontSize: 36,
+    fontSize: 28,
     color: "#fff",
-    margin: 48,
+    marginRight: 12,
   },
   botaoAdicionar: {
     backgroundColor: "#356859",
@@ -80,14 +92,19 @@ const styles = StyleSheet.create({
   },
   textoBotaoAdicionar: {
     color: "#fff",
-    fontSize: 16,
-    fontWeight: "bold",
+    fontSize: 15,
+    fontWeight: "600",
   },
   lista: {
-    width: "90%",
-    marginBottom: 50,
+    flex: 1,
   },
   conteudoLista: {
     paddingBottom: 24,
+  },
+  vazio: {
+    color: "#aaa",
+    fontSize: 15,
+    textAlign: "center",
+    marginTop: 32,
   },
 });

@@ -6,6 +6,7 @@ import {
   FlatList,
 } from "react-native";
 import React from "react";
+import { SafeAreaView } from "react-native-safe-area-context";
 import Transacao from "../componentes/Transacao";
 import { useTransacoes } from "../contexts/TransacoesContext";
 
@@ -13,7 +14,7 @@ export default function TelaTransacoes({ navigation }) {
   const { transacoes } = useTransacoes();
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
         <Text style={styles.titulo}>Transações</Text>
         <TouchableOpacity
@@ -24,15 +25,20 @@ export default function TelaTransacoes({ navigation }) {
         </TouchableOpacity>
       </View>
       <FlatList
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item) => String(item.id)}
         data={transacoes}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.lista}
         renderItem={({ item }) => (
-          <ItemTransacao transacao={item} navigation={navigation} />
+          <Transacao transacao={item} navigation={navigation} />
         )}
+        ListEmptyComponent={
+          <Text style={styles.vazio}>
+            Nenhuma transação ainda. Toque em Adicionar para registrar a primeira.
+          </Text>
+        }
       />
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -41,19 +47,20 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#121315",
     paddingHorizontal: 20,
-    paddingTop: 24,
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginTop: 24,
-    marginBottom: 16,
+    marginTop: 16,
+    marginBottom: 8,
   },
   titulo: {
+    flexShrink: 1,
     color: "#fff",
     fontSize: 28,
     fontWeight: "700",
+    marginRight: 12,
   },
   botaoAdicionar: {
     backgroundColor: "#356859",
@@ -68,6 +75,12 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   lista: {
-    paddingBottom: 28,
+    paddingBottom: 24,
+  },
+  vazio: {
+    color: "#aaa",
+    fontSize: 15,
+    textAlign: "center",
+    marginTop: 32,
   },
 });
