@@ -24,15 +24,6 @@ export function mesmoMes(data, referencia = new Date()) {
   );
 }
 
-export function somarValoresDasTransacoesDoMes(transacoes, idCampo, id, referencia) {
-  return transacoes.filter(
-    (transacao) =>
-      String(transacao[idCampo]) === String(id) &&
-      mesmoMes(transacao.data, referencia)
-  ).reduce(
-    (total, transacao) => total + Number(transacao.valor || 0), 0);
-}
-
 export function somarSaldoDaConta(transacoes, idConta) {
   return transacoes
     .filter((transacao) =>
@@ -78,15 +69,17 @@ export function somarAtribuicoesAteMes(atribuicoes, idCategoria, limite) {
 export function somarGastosAteMes(transacoes, idCategoria, limite) {
   return transacoes
     .filter((transacao) => {
-      const data = String(transacao.data || "").slice(0, 7); // Extrai o ano e mês no formato "YYYY-MM"
+      const data = String(transacao.data || "").slice(0, 7);
+
       return (
-        String(transacao.id_categoria) === String(idCategoria) && data <= String(limite)
+        String(transacao.id_categoria) === String(idCategoria) &&
+        data <= String(limite)
       );
     })
-    .reduce( //esse reduce é como um map mas que retorna um valor só
-      (total, transacao) => total + Math.abs(Number(transacao.valor || 0)),
-      0
-    );
+    .reduce((total, transacao) => {
+      const valor = Number(transacao.valor || 0);
+      return total + (valor < 0 ? Math.abs(valor) : 0);
+    }, 0)
 }
 
 export function somarSaldoContas(transacoes) {

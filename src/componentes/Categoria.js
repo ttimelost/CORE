@@ -33,10 +33,9 @@ export default function Categoria({ categoria, navigation }) {
 		//tipoAlvo,
 		alvo,
 		atribuido,
-		gasto
+		gasto,
+		disponivel,
 	} = categoria
-
-	const disponivel = atribuido - gasto;
 
 	return (
 		<TouchableOpacity

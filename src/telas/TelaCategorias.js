@@ -10,9 +10,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Categoria from "../componentes/Categoria";
 import GrupoCategoria from "../componentes/GrupoCategoria";
 import { useCategorias } from "../contexts/CategoriasContext";
+import { formatarMoeda } from "../utils/formatarMoeda";
 
 export default function TelaCategorias({ navigation }) {
-  const { categorias, mesSelecionado, alterarMes, alterarMesParaAtual } = useCategorias();
+  const { categorias, mesSelecionado, alterarMes, alterarMesParaAtual, aAtribuir } = useCategorias();
 
   const secoes = Array.from(new Set(categorias.map(
     (item) => item.grupo))).map(
@@ -24,6 +25,9 @@ export default function TelaCategorias({ navigation }) {
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
+      <Text style={styles.disponivelParaAtribuir}>
+        Disponível para atribuir: {formatarMoeda(aAtribuir)}
+      </Text>
       <View style={styles.header}>
         <Text style={styles.titulo}>Categorias</Text>
         <TouchableOpacity
