@@ -16,7 +16,7 @@ export default function TelaEditarCategoria({ navigation, route }) {
     adicionarCategoria,
     editarCategoria,
     removerCategoria,
-    mesAtual,
+    mesSelecionado,
   } = useCategorias();
   const { atribuicoes, atribuir } = useAtribuidos();
 
@@ -26,7 +26,7 @@ export default function TelaEditarCategoria({ navigation, route }) {
   const atribuicaoAtual = atribuicoes.find(
     (item) =>
       String(item.id_categoria) == String(categoria?.id) &&
-      String(item.mes) == String(mesAtual)
+      String(item.mes) == String(mesSelecionado)
   );
 
   const [nome, setNome] = useState(categoria?.nome ?? "");
@@ -53,6 +53,7 @@ export default function TelaEditarCategoria({ navigation, route }) {
       ...(categoria?.id == null ? {} : { id: categoria.id }),
       nome,
       grupo,
+      icone: categoria?.icone ?? "",
       tipoAlvo: categoria?.tipoAlvo ?? 0,
       alvo: Number(alvo) || 0,
 
@@ -71,7 +72,7 @@ export default function TelaEditarCategoria({ navigation, route }) {
       }
 
       if (atribuicaoAtual || valorAtribuido !== 0) {
-        await atribuir(idCategoria, mesAtual, valorAtribuido);
+        await atribuir(idCategoria, mesSelecionado, valorAtribuido);
       }
       navigation.goBack();
 
@@ -125,7 +126,7 @@ export default function TelaEditarCategoria({ navigation, route }) {
         keyboardType="numeric"
       />
 
-      <Text style={styles.label}>Atribuir no mes {mesAtual}</Text>
+      <Text style={styles.label}>Atribuir no mes {mesSelecionado}</Text>
       <TextInput
         style={styles.input}
         value={valorAtribuir}

@@ -12,7 +12,7 @@ import GrupoCategoria from "../componentes/GrupoCategoria";
 import { useCategorias } from "../contexts/CategoriasContext";
 
 export default function TelaCategorias({ navigation }) {
-  const { categorias } = useCategorias();
+  const { categorias, mesSelecionado, alterarMes, alterarMesParaAtual } = useCategorias();
 
   const secoes = Array.from(new Set(categorias.map(
     (item) => item.grupo))).map(
@@ -32,6 +32,17 @@ export default function TelaCategorias({ navigation }) {
         >
           <Text style={styles.textoBotaoAdicionar}>Adicionar</Text>
         </TouchableOpacity>
+
+        <Text style={styles.temp2}>{mesSelecionado}</Text>
+        <TouchableOpacity
+          style={styles.temp}
+          onPress={(() => alterarMes(-1))}><Text>anterior</Text></TouchableOpacity>
+        <TouchableOpacity
+          style={styles.temp}
+          onPress={(() => alterarMesParaAtual())}><Text>atual</Text></TouchableOpacity>
+        <TouchableOpacity
+          style={styles.temp}
+          onPress={(() => alterarMes(1))}><Text>seguinte</Text></TouchableOpacity>
       </View>
 
       <SectionList
@@ -107,4 +118,10 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: 32,
   },
+  temp: {
+    color: '#ff0'
+  },
+  temp2: {
+    color: '#f00'
+  }
 });

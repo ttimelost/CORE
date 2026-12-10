@@ -1,4 +1,4 @@
-import React, { createContext, useContext } from "react";
+import React, { createContext, useContext, useState } from "react";
 import * as CategoriaDAO from "../dao/CategoriaDAO";
 import { useTransacoes } from "./TransacoesContext";
 import {
@@ -28,15 +28,28 @@ export function CategoriasProvider({ children }) {
   const { transacoes } = useTransacoes();
   const { atribuicoes } = useAtribuidos();
 
-  const hoje = new Date();
-  const mes = mesAtual(hoje);
+  const [mesSelecionado, setMesSelecionado] = useState(() => mesAtual());
+  const mes = mesSelecionado;
+
+  const [ano, numeroMes] = mes.split("-").map(Number)
+  const referenciaMes = new Date(ano, numeroMes - 1, 1);
+
+  function alterarMes(delta) {
+    const [ano, numeroMes] = mesSelecionado.split("-").map(Number);
+    const novoMes = new Date(ano, numeroMes - 1 + delta, 1);
+    setMesSelecionado(mesAtual(novoMes));
+  }
+
+  function alterarMesParaAtual() {
+    setMesSelecionado(mesAtual())
+  }
 
   const categoriasComGasto = categorias.map((categoria) => {
     const gasto = somarGastosDoMes(
       transacoes,
       "id_categoria",
       categoria.id,
-      hoje
+      referenciaMes
     );
 
     const atribuido = somarAtribuicoesAteMes(
@@ -71,7 +84,9 @@ export function CategoriasProvider({ children }) {
       value={{
         categorias: categoriasComGasto,
         aAtribuir,
-        mesAtual: mes,
+        mesSelecionado,
+        alterarMesParaAtual,
+        alterarMes,
         adicionarCategoria,
         editarCategoria,
         removerCategoria,
