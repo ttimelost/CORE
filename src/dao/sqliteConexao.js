@@ -60,7 +60,7 @@ async function inicializarBanco(database) {
     CREATE TABLE IF NOT EXISTS categorias (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       nome TEXT NOT NULL,
-      icone TEXT NOT NULL,
+      icone TEXT,
       alvo INTEGER,
       tipoAlvo INTEGER,
       atribuido INTEGER NOT NULL,
