@@ -65,6 +65,11 @@ export function mesAtual(referencia = new Date()) {
   return `${ano}-${mes}`;
 }
 
+export function mesAnterior(mes) {
+  const [ano, numeroMes] = String(mes).split("-").map(Number);
+  return mesAtual(new Date(ano, numeroMes - 2, 1));
+}
+
 export function atribuicoesDoMes(atribuicoes, idCategoria, mes) {
   return atribuicoes
     .filter((atribuicao) =>

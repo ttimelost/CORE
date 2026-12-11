@@ -13,7 +13,14 @@ import { useCategorias } from "../contexts/CategoriasContext";
 import { formatarMoeda } from "../utils/formatarMoeda";
 
 export default function TelaCategorias({ navigation }) {
-  const { categorias, mesSelecionado, alterarMes, alterarMesParaAtual, aAtribuir } = useCategorias();
+  const {
+    categorias,
+    mesSelecionado,
+    alterarMes,
+    alterarMesParaAtual,
+    aAtribuir,
+    orcamentoMensal,
+  } = useCategorias();
 
   const secoes = Array.from(new Set(categorias.map(
     (item) => item.grupo))).map(
@@ -25,9 +32,31 @@ export default function TelaCategorias({ navigation }) {
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      <Text style={styles.disponivelParaAtribuir}>
-        Disponível para atribuir: {formatarMoeda(aAtribuir)}
-      </Text>
+      <View style={styles.resumoMensal}>
+        <Text style={styles.disponivelParaAtribuir}>
+          Disponível para atribuir: {formatarMoeda(aAtribuir)}
+        </Text>
+        <View style={styles.resumoLinha}>
+          <View>
+            <Text style={styles.resumoRotulo}>Receitas</Text>
+            <Text style={styles.resumoValor}>
+              {formatarMoeda(orcamentoMensal.receitas)}
+            </Text>
+          </View>
+          <View>
+            <Text style={styles.resumoRotulo}>Gastos</Text>
+            <Text style={styles.resumoValor}>
+              {formatarMoeda(orcamentoMensal.gastos)}
+            </Text>
+          </View>
+          <View>
+            <Text style={styles.resumoRotulo}>Atribuído</Text>
+            <Text style={styles.resumoValor}>
+              {formatarMoeda(orcamentoMensal.atribuicoes)}
+            </Text>
+          </View>
+        </View>
+      </View>
       <View style={styles.header}>
         <Text style={styles.titulo}>Categorias</Text>
         <TouchableOpacity
@@ -83,6 +112,33 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#121315",
     paddingHorizontal: 20,
+  },
+  resumoMensal: {
+    marginTop: 12,
+    marginBottom: 8,
+    padding: 14,
+    borderRadius: 10,
+    backgroundColor: "#1b1c21",
+  },
+  disponivelParaAtribuir: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "700",
+    marginBottom: 10,
+  },
+  resumoLinha: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+  resumoRotulo: {
+    color: "#aaa",
+    fontSize: 12,
+  },
+  resumoValor: {
+    color: "#fff",
+    fontSize: 14,
+    fontWeight: "600",
+    marginTop: 2,
   },
   header: {
     flexDirection: "row",
