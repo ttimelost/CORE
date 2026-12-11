@@ -2,11 +2,13 @@ import React, { createContext, useContext, useState } from "react";
 import * as CategoriaDAO from "../dao/CategoriaDAO";
 import { useTransacoes } from "./TransacoesContext";
 import {
+  atribuicoesDoMes,
   mesAtual,
   somarAtribuicoesAteMes,
-  somarGastosAteMes,
   somarGastosDoMes,
-  somarSaldoContas,
+  somarSaldoContasAteMes,
+  somarTransacoesAteMes,
+  somarTransacoesDoMes,
 } from "../utils/mesmoMes";
 import { useCRUD } from "./useCRUD";
 import { useAtribuidos } from "./AtribuidosContext";
@@ -44,7 +46,7 @@ export function CategoriasProvider({ children }) {
     setMesSelecionado(mesAtual())
   }
 
-  const categoriasComGasto = categorias.map((categoria) => {
+  const categoriasComResumoMensal = categorias.map((categoria) => {
     const gasto = somarGastosDoMes(
       transacoes,
       "id_categoria",
@@ -52,37 +54,53 @@ export function CategoriasProvider({ children }) {
       referenciaMes
     );
 
-    const atribuido = somarAtribuicoesAteMes(
+    const atribuido = atribuicoesDoMes(
       atribuicoes,
       categoria.id,
       mes
     );
 
-    const gastosAcumulados = somarGastosAteMes(
+    const atividade = somarTransacoesDoMes(
       transacoes,
+      "id_categoria",
+      categoria.id,
+      referenciaMes
+    );
+
+    const atribuicoesAcumuladas = somarAtribuicoesAteMes(
+      atribuicoes,
       categoria.id,
       mes
-    )
+    );
+
+    const transacoesAcumuladas = somarTransacoesAteMes(
+      transacoes,
+      "id_categoria",
+      categoria.id,
+      mes
+    );
 
     return {
       ...categoria,
       gasto,
       atribuido,
-      disponivel: atribuido - gastosAcumulados,
+      atividade,
+      disponivel: atribuicoesAcumuladas + transacoesAcumuladas,
     };
   });
 
-  const saldoContas = somarSaldoContas(transacoes);
-  const totalAtribuido = atribuicoes
-    .filter((atribuido) => String(atribuido.mes) <= mes)
-    .reduce((total, atribuicao) => total + Number(atribuicao.valor || 0), 0)
+  const saldoContas = somarSaldoContasAteMes(transacoes, mes);
+  const totalDisponivelCategorias = categoriasComResumoMensal.reduce(
+    (total, categoria) => total + Number(categoria.disponivel || 0),
+    0
+  );
 
-  const aAtribuir = saldoContas - totalAtribuido;
+  const aAtribuir = saldoContas - totalDisponivelCategorias;
 
   return (
     <CategoriasContext.Provider
       value={{
-        categorias: categoriasComGasto,
+        categorias: categoriasComResumoMensal,
         aAtribuir,
         mesSelecionado,
         alterarMesParaAtual,

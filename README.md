@@ -5,3 +5,7 @@
 ---
 
 ![Prototipo telas iniciais](/assets/images/styleguide.png)
+
+
+
+Não precisa fazer nenhuma migração de banco de dados, considere ele como volátil

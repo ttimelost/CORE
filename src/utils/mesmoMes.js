@@ -1,10 +1,9 @@
 export function mesmoMes(data, referencia = new Date()) {
   let dataComparada;
 
-  if (typeof data == "string" && /^\d{4}-\d{2}-\d{2}$/.test(data)) { //AAAA-MM-DD
-
-    const [ano, mes, dia] = data.split("-").map(Number) // AAAA, MMM, DD
-    dataComparada = new Date(ano, mes - 1, dia); // data de verdade, janeiro seria mes 0
+  if (typeof data === "string" && /^\d{4}-\d{2}-\d{2}$/.test(data)) {
+    const [ano, mes, dia] = data.split("-").map(Number);
+    dataComparada = new Date(ano, mes - 1, dia);
 
     if (
       dataComparada.getFullYear() !== ano ||
@@ -14,13 +13,13 @@ export function mesmoMes(data, referencia = new Date()) {
       return false;
     }
   } else {
-    dataComparada = data instanceof Date ? data : new Date(data); //converta pra Date automaticamente porque é JS
+    dataComparada = data instanceof Date ? data : new Date(data);
   }
 
   return (
-    !Number.isNaN(dataComparada.getTime()) && // não é vazia
-    dataComparada.getMonth() === referencia.getMonth() && //    mesmo mês
-    dataComparada.getFullYear() === referencia.getFullYear() // do mesmo ano
+    !Number.isNaN(dataComparada.getTime()) &&
+    dataComparada.getMonth() === referencia.getMonth() &&
+    dataComparada.getFullYear() === referencia.getFullYear()
   );
 }
 
@@ -35,19 +34,29 @@ export function somarSaldoDaConta(transacoes, idConta) {
     );
 }
 
+export function somarTransacoesDoMes(transacoes, idCampo, id, referencia){
+  return transacoes.filter(
+    (transacao) =>
+      String(transacao[idCampo]) === String(id) &&
+      mesmoMes(transacao.data, referencia)
+  ).reduce(
+    (total, transacao) => total + Number(transacao.valor || 0),
+    0
+  );
+}
+
 export function somarGastosDoMes(transacoes, idCampo, id, referencia) {
   return transacoes.filter(
     (transacao) =>
-      String(transacao[idCampo]) == String(id) &&
+      String(transacao[idCampo]) === String(id) &&
       mesmoMes(transacao.data, referencia)
-
   ).reduce(
-    (total, transacao) =>
-      total + (Number(transacao.valor) < 0 ?
-        Math.abs(Number(transacao.valor))
-        : 0),
+    (total, transacao) => {
+      const valor = Number(transacao.valor || 0);
+      return total + (valor < 0 ? Math.abs(valor) : 0);
+    },
     0
-  )
+  );
 }
 
 export function mesAtual(referencia = new Date()) {
@@ -56,35 +65,49 @@ export function mesAtual(referencia = new Date()) {
   return `${ano}-${mes}`;
 }
 
+export function atribuicoesDoMes(atribuicoes, idCategoria, mes) {
+  return atribuicoes
+    .filter((atribuicao) =>
+      String(atribuicao.id_categoria) === String(idCategoria) &&
+      String(atribuicao.mes) === String(mes)
+    )
+    .reduce(
+      (total, atribuicao) => total + Number(atribuicao.valor || 0),
+      0
+    );
+}
+
 export function somarAtribuicoesAteMes(atribuicoes, idCategoria, limite) {
   return atribuicoes
-    .filter(
-      (atribuicao) =>
-        String(atribuicao.id_categoria) == String(idCategoria) &&
-        String(atribuicao.mes) <= String(limite)
+    .filter((atribuicao) =>
+      String(atribuicao.id_categoria) === String(idCategoria) &&
+      String(atribuicao.mes) <= String(limite)
     )
-    .reduce((total, atribuicao) => total + Number(atribuicao.valor || 0), 0);
+    .reduce(
+      (total, atribuicao) => total + Number(atribuicao.valor || 0),
+      0
+    );
 }
 
-export function somarGastosAteMes(transacoes, idCategoria, limite) {
+export function somarTransacoesAteMes(transacoes, idCampo, id, limite) {
   return transacoes
-    .filter((transacao) => {
-      const data = String(transacao.data || "").slice(0, 7);
-
-      return (
-        String(transacao.id_categoria) === String(idCategoria) &&
-        data <= String(limite)
-      );
-    })
-    .reduce((total, transacao) => {
-      const valor = Number(transacao.valor || 0);
-      return total + (valor < 0 ? Math.abs(valor) : 0);
-    }, 0)
+    .filter((transacao) =>
+      String(transacao[idCampo]) === String(id) &&
+      String(transacao.data || "").slice(0, 7) <= String(limite)
+    )
+    .reduce(
+      (total, transacao) => total + Number(transacao.valor || 0),
+      0
+    );
 }
 
-export function somarSaldoContas(transacoes) {
-  return transacoes.reduce(
-    (total, transacao) => total + Number(transacao.valor || 0),
-    0
-  );
+export function somarSaldoContasAteMes(transacoes, limite) {
+  return transacoes
+    .filter((transacao) =>
+      String(transacao.data || "").slice(0, 7) <= String(limite)
+    )
+    .reduce(
+      (total, transacao) => total + Number(transacao.valor || 0),
+      0
+    );
 }

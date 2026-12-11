@@ -32,9 +32,10 @@ export default function Categoria({ categoria, navigation }) {
 		nome,
 		//tipoAlvo,
 		alvo,
-		atribuido,
-		gasto,
-		disponivel,
+		atribuido, // atribuicões do mês atual
+		atividade, // soma das transacoes do mes atual
+		disponivel, // saldo acumulado até o mês selecionado
+		gasto, // todas as transacoes negativas do mes atual (??? não tenho certeza)
 	} = categoria
 
 	return (
@@ -50,14 +51,14 @@ export default function Categoria({ categoria, navigation }) {
 						style={[styles.disponivel, disponivel < 0 ? styles.disponivelNegativo : null]}
 						numberOfLines={1}
 					>
-						{formatarMoeda(disponivel)}
+						Disponivel: {formatarMoeda(disponivel)}
 					</Text>
 				</View>
 
 				<View style={styles.valores}>
 					<Valor rotulo="Atribuído" valor={atribuido} />
 					<Valor rotulo="Alvo" valor={alvo} />
-					<Valor rotulo="Gasto" valor={gasto} />
+					<Valor rotulo="Atividade" valor={atividade} />
 				</View>
 
 				<BarraProgresso alvo={alvo} atribuido={atribuido} gasto={gasto} />
