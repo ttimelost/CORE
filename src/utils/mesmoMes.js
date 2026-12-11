@@ -65,11 +65,6 @@ export function mesAtual(referencia = new Date()) {
   return `${ano}-${mes}`;
 }
 
-export function mesAnterior(mes) {
-  const [ano, numeroMes] = String(mes).split("-").map(Number);
-  return mesAtual(new Date(ano, numeroMes - 2, 1));
-}
-
 export function atribuicoesDoMes(atribuicoes, idCategoria, mes) {
   return atribuicoes
     .filter((atribuicao) =>
@@ -82,37 +77,59 @@ export function atribuicoesDoMes(atribuicoes, idCategoria, mes) {
     );
 }
 
-export function somarAtribuicoesAteMes(atribuicoes, idCategoria, limite) {
-  return atribuicoes
-    .filter((atribuicao) =>
-      String(atribuicao.id_categoria) === String(idCategoria) &&
-      String(atribuicao.mes) <= String(limite)
-    )
-    .reduce(
-      (total, atribuicao) => total + Number(atribuicao.valor || 0),
-      0
-    );
+function listarMeses(inicio, fim) {
+  const meses = [];
+  let [ano, numeroMes] = String(inicio).split("-").map(Number);
+  const [anoFim, numeroMesFim] = String(fim).split("-").map(Number);
+
+  while (ano < anoFim || (ano === anoFim && numeroMes <= numeroMesFim)) {
+    meses.push(`${ano}-${String(numeroMes).padStart(2, "0")}`);
+    numeroMes += 1;
+    if (numeroMes > 12) {
+      numeroMes = 1;
+      ano += 1;
+    }
+  }
+
+  return meses;
 }
 
-export function somarTransacoesAteMes(transacoes, idCampo, id, limite) {
-  return transacoes
-    .filter((transacao) =>
-      String(transacao[idCampo]) === String(id) &&
-      String(transacao.data || "").slice(0, 7) <= String(limite)
-    )
-    .reduce(
-      (total, transacao) => total + Number(transacao.valor || 0),
-      0
-    );
+export function primeiroMesComMovimento(atribuicoes, transacoes, padrao) {
+  const meses = [
+    ...atribuicoes.map((atribuicao) => String(atribuicao.mes || "")),
+    ...transacoes.map((transacao) => String(transacao.data || "").slice(0, 7)),
+  ].filter((mes) => /^\d{4}-\d{2}$/.test(mes));
+
+  return meses.reduce((menor, mes) => (mes < menor ? mes : menor), padrao);
 }
 
-export function somarSaldoContasAteMes(transacoes, limite) {
-  return transacoes
-    .filter((transacao) =>
-      String(transacao.data || "").slice(0, 7) <= String(limite)
-    )
-    .reduce(
-      (total, transacao) => total + Number(transacao.valor || 0),
-      0
-    );
+export function disponivelDaCategoria(
+  atribuicoes,
+  transacoes,
+  idCategoria,
+  primeiroMes,
+  mesFinal
+) {
+  const movimento = {};
+
+  atribuicoes
+    .filter((atribuicao) => String(atribuicao.id_categoria) === String(idCategoria))
+    .forEach((atribuicao) => {
+      const mes = String(atribuicao.mes);
+      movimento[mes] = (movimento[mes] || 0) + Number(atribuicao.valor || 0);
+    });
+
+  transacoes
+    .filter((transacao) => String(transacao.id_categoria) === String(idCategoria))
+    .forEach((transacao) => {
+      const mes = String(transacao.data || "").slice(0, 7);
+      movimento[mes] = (movimento[mes] || 0) + Number(transacao.valor || 0);
+    });
+
+  let disponivel = 0;
+  for (const mes of listarMeses(primeiroMes, mesFinal)) {
+    disponivel = Math.max(0, disponivel) + (movimento[mes] || 0);
+  }
+
+  return disponivel;
 }
