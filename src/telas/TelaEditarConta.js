@@ -1,15 +1,12 @@
 import { useState } from "react";
-import {
-  Alert,
-  Text,
-  TextInput,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  View
-} from "react-native";
+import { Alert, ScrollView, StyleSheet } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
+import Botao from "../componentes/Botao";
+import CabecalhoTela from "../componentes/CabecalhoTela";
+import CampoTexto from "../componentes/CampoTexto";
 import { useContas } from "../contexts/ContasContext";
+import { fundo, espacoMd, espacoXl, espacoXxl } from "../tema";
 
 export default function TelaEditarConta({ navigation, route }) {
   const { adicionarConta, editarConta, removerConta } = useContas();
@@ -33,20 +30,18 @@ export default function TelaEditarConta({ navigation, route }) {
 
     try {
       if (editando) {
-        editarConta(contaFormulario)
+        await editarConta(contaFormulario);
       } else {
-        await adicionarConta(contaFormulario)
+        await adicionarConta(contaFormulario);
       }
       navigation.goBack();
     } catch (erro) {
-      console.error("Não foi possível salvar a conta.", error);
+      console.error("Não foi possível salvar a conta.", erro);
       Alert.alert("Erro ao salvar", "Não foi possível salvar a conta.");
     }
   };
 
-  async function handleRemover() {
-    if (!conta) return;
-
+  async function remover() {
     try {
       await removerConta(conta.id);
       navigation.goBack();
@@ -56,62 +51,67 @@ export default function TelaEditarConta({ navigation, route }) {
     }
   }
 
+  function handleRemover() {
+    if (!conta) return;
+
+    Alert.alert(
+      "Excluir conta",
+      "As transações desta conta também serão excluídas. Deseja continuar?",
+      [
+        { text: "Cancelar", style: "cancel" },
+        { text: "Excluir", style: "destructive", onPress: remover },
+      ]
+    );
+  }
+
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.conteudo}
-    >
-      <View>
-        <Text>
-          {editando ? "Editar Conta" : "Nova conta"}
-        </Text>
+    <SafeAreaView style={styles.tela} edges={["top"]}>
+      <ScrollView
+        contentContainerStyle={styles.conteudo}
+        keyboardShouldPersistTaps="handled"
+      >
+        <CabecalhoTela
+          titulo={editando ? "Editar conta" : "Nova conta"}
+          onVoltar={() => navigation.goBack()}
+        />
 
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}>
-          <Text>Voltar</Text>
-        </TouchableOpacity>
-      </View>
+        <CampoTexto
+          rotulo="Nome"
+          value={nome}
+          onChangeText={setNome}
+          placeholder="Ex.: Carteira, Banco"
+          autoFocus={!editando}
+        />
 
-      <Text>Nome</Text>
-      <TextInput
-        style={styles.entrada}
-        value={nome}
-        onChangeText={setNome} />
+        <Botao
+          titulo={editando ? "Salvar alterações" : "Criar conta"}
+          onPress={handleSalvar}
+          style={styles.botao}
+        />
 
-      <TouchableOpacity onPress={handleSalvar}>
-        <Text>{editando ? "Salvar alterações" : "Criar conta"}</Text>
-      </TouchableOpacity>
-      {editando ? (
-        <TouchableOpacity style={styles.botaoRemover} onPress={handleRemover}>
-          <Text style={styles.textoBotao}>Excluir conta</Text>
-        </TouchableOpacity>
-      ) : null}
-    </ScrollView>
-  )
+        {editando ? (
+          <Botao
+            titulo="Excluir conta"
+            variante="perigo"
+            onPress={handleRemover}
+            style={styles.botao}
+          />
+        ) : null}
+      </ScrollView>
+    </SafeAreaView>
+  );
 }
 
-
 const styles = StyleSheet.create({
-  container: {
+  tela: {
     flex: 1,
-    backgroundColor: "#121315",
+    backgroundColor: fundo,
   },
   conteudo: {
-    padding: 20,
+    paddingHorizontal: espacoXl,
+    paddingBottom: espacoXxl,
   },
-  botaoRemover: {
-    backgroundColor: "#a33",
-    borderRadius: 8,
-    marginTop: 12,
-    padding: 12,
+  botao: {
+    marginTop: espacoMd,
   },
-  textoBotao: {
-    color: "#fff",
-    textAlign: "center",
-    fontWeight: "700",
-  },
-  entrada: {
-    backgroundColor: "#fff",
-    color: "#f0f"
-  }
 });

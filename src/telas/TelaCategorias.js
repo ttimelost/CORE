@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import {
   Text,
   View,
@@ -10,7 +10,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Categoria from "../componentes/Categoria";
 import GrupoCategoria from "../componentes/GrupoCategoria";
 import ResumoOrcamento from "../componentes/ResumoOrcamento";
+import SeletorMes from "../componentes/SeletorMes";
 import { useCategorias } from "../contexts/CategoriasContext";
+import { cabecalho, fundo, primaria, texto, textoSuave, espacoLg, espacoMd, espacoXl, espacoXxl, fonteCorpo, fonteTitulo, raioPill } from "../tema";
 
 export default function TelaCategorias({ navigation }) {
   const {
@@ -21,13 +23,16 @@ export default function TelaCategorias({ navigation }) {
     aAtribuir,
   } = useCategorias();
 
-  const secoes = Array.from(new Set(categorias.map(
-    (item) => item.grupo))).map(
-      (grupo) => ({
-        grupo,
-        data: categorias.filter((item) => item.grupo === grupo),
-      })
-    );
+  const secoes = useMemo(
+    () =>
+      Array.from(new Set(categorias.map((item) => item.grupo))).map(
+        (grupo) => ({
+          grupo,
+          data: categorias.filter((item) => item.grupo === grupo),
+        })
+      ),
+    [categorias]
+  );
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
@@ -40,22 +45,19 @@ export default function TelaCategorias({ navigation }) {
             <TouchableOpacity
               style={styles.botaoAdicionar}
               onPress={() => navigation.navigate("EditarCategoria")}
+              accessibilityRole="button"
+              accessibilityLabel="Adicionar categoria"
             >
               <Text style={styles.textoBotaoAdicionar}>+</Text>
             </TouchableOpacity>
-            <View>
-              <Text style={styles.temp2}>{mesSelecionado}</Text>
-              <TouchableOpacity
-                style={styles.temp}
-                onPress={(() => alterarMes(-1))}><Text>anterior</Text></TouchableOpacity>
-              <TouchableOpacity
-                style={styles.temp}
-                onPress={(() => alterarMesParaAtual())}><Text>atual</Text></TouchableOpacity>
-              <TouchableOpacity
-                style={styles.temp}
-                onPress={(() => alterarMes(1))}><Text>seguinte</Text></TouchableOpacity>
-            </View>
           </View>
+
+          <SeletorMes
+            mes={mesSelecionado}
+            onAnterior={() => alterarMes(-1)}
+            onProximo={() => alterarMes(1)}
+            onAtual={alterarMesParaAtual}
+          />
 
           <SectionList
             showsVerticalScrollIndicator={false}
@@ -65,20 +67,14 @@ export default function TelaCategorias({ navigation }) {
             contentContainerStyle={styles.conteudoLista}
             stickySectionHeadersEnabled={false}
             renderSectionHeader={({ section }) => (
-              <GrupoCategoria
-                grupo={section.grupo}
-                navigation={navigation}
-              />
+              <GrupoCategoria grupo={section.grupo} />
             )}
             renderItem={({ item }) => (
-              <Categoria
-                categoria={item}
-                navigation={navigation}
-              />
+              <Categoria categoria={item} navigation={navigation} />
             )}
             ListEmptyComponent={
               <Text style={styles.vazio}>
-                Nenhuma categoria ainda. Toque em Adicionar para criar a primeira.
+                Nenhuma categoria ainda. Toque em + para criar a primeira.
               </Text>
             }
           />
@@ -91,58 +87,54 @@ export default function TelaCategorias({ navigation }) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#305A10",
+    backgroundColor: cabecalho,
   },
   container: {
     flex: 1,
-    backgroundColor: "#121315",
+    backgroundColor: fundo,
   },
   conteudo: {
     flex: 1,
-    paddingHorizontal: 20,
+    paddingHorizontal: espacoXl,
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginTop: 16,
-    marginBottom: 8,
+    marginTop: espacoLg,
+    marginBottom: espacoMd,
   },
   titulo: {
     flexShrink: 1,
-    fontWeight: "bold",
-    fontSize: 28,
-    color: "#fff",
-    marginRight: 12,
+    fontWeight: "700",
+    fontSize: fonteTitulo,
+    color: texto,
+    marginRight: espacoMd,
   },
   botaoAdicionar: {
-    backgroundColor: "#356859",
-    minHeight: 44,
+    width: 44,
+    height: 44,
+    alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 16,
-    borderRadius: 8,
+    backgroundColor: primaria,
+    borderRadius: raioPill,
   },
   textoBotaoAdicionar: {
-    color: "#fff",
-    fontSize: 32,
+    color: texto,
+    fontSize: 26,
+    lineHeight: 28,
     fontWeight: "600",
   },
   lista: {
     flex: 1,
   },
   conteudoLista: {
-    paddingBottom: 24,
+    paddingBottom: espacoXxl,
   },
   vazio: {
-    color: "#aaa",
-    fontSize: 15,
+    color: textoSuave,
+    fontSize: fonteCorpo,
     textAlign: "center",
-    marginTop: 32,
-  },
-  temp: {
-    color: '#ff0'
-  },
-  temp2: {
-    color: '#f00'
+    marginTop: espacoXxl,
   },
 });

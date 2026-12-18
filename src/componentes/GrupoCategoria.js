@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 
-export default function GrupoCategoria({ grupo, navigation }) {
+export default function GrupoCategoria({ grupo }) {
   return (
     <View style={styles.container}>
       <Text style={styles.titulo} numberOfLines={1}>{grupo}</Text>
