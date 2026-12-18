@@ -97,7 +97,6 @@ export default function Categoria({ categoria, navigation }) {
 			activeOpacity={0.8}
 			onPress={editando ? undefined : iniciarEdicao}
 			onLongPress={abrirEdicaoDaCategoria}
-			accessibilityHint="Toque para digitar o valor atribuído. Segure para editar a categoria."
 		>
 			<View style={styles.cardContainer}>
 
@@ -112,8 +111,6 @@ export default function Categoria({ categoria, navigation }) {
 					<TouchableOpacity
 						style={styles.botaoAcao}
 						onPress={editando ? finalizarEdicao : abrirEdicaoDaCategoria}
-						accessibilityRole="button"
-						accessibilityLabel={editando ? "Confirmar valor atribuído" : "Editar categoria"}
 					>
 						<Text style={styles.textoAcao}>{editando ? "OK" : "✎"}</Text>
 					</TouchableOpacity>
@@ -133,7 +130,6 @@ export default function Categoria({ categoria, navigation }) {
 								returnKeyType="done"
 								autoFocus
 								selectTextOnFocus
-								accessibilityLabel="Valor atribuído"
 							/>
 						</View>
 					) : (

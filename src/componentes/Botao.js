@@ -25,8 +25,6 @@ export default function Botao({
       ]}
       onPress={onPress}
       disabled={desabilitado}
-      accessibilityRole="button"
-      accessibilityLabel={titulo}
     >
       <Text style={styles.texto}>{titulo}</Text>
     </TouchableOpacity>

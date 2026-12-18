@@ -10,8 +10,6 @@ export default function CabecalhoTela({ titulo, onVoltar }) {
         <TouchableOpacity
           style={styles.voltar}
           onPress={onVoltar}
-          accessibilityRole="button"
-          accessibilityLabel="Voltar"
         >
           <Text style={styles.textoVoltar}>Voltar</Text>
         </TouchableOpacity>

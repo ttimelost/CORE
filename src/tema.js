@@ -13,7 +13,7 @@ export const destaque = "#508316";
 export const cabecalho = "#305a10";
 
 export const positivo = "#86efac";
-export const negativo = "#ff6b6b";
+export const negativo = "#ef4444";
 export const perigo = "#a33333";
 
 // Espaçamentos

@@ -18,8 +18,6 @@ function Seta({ simbolo, rotulo, onPress }) {
     <TouchableOpacity
       style={styles.seta}
       onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={rotulo}
     >
       <Text style={styles.textoSeta}>{simbolo}</Text>
     </TouchableOpacity>
@@ -36,7 +34,7 @@ export default function SeletorMes({ mes, onAnterior, onProximo, onAtual }) {
       <View style={styles.centro}>
         <Text style={styles.mes}>{formatarMes(mes)}</Text>
         {!ehMesAtual ? (
-          <TouchableOpacity onPress={onAtual} accessibilityRole="button">
+          <TouchableOpacity onPress={onAtual}>
             <Text style={styles.hoje}>Voltar para o mês atual</Text>
           </TouchableOpacity>
         ) : null}

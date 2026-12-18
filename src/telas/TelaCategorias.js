@@ -45,8 +45,6 @@ export default function TelaCategorias({ navigation }) {
             <TouchableOpacity
               style={styles.botaoAdicionar}
               onPress={() => navigation.navigate("EditarCategoria")}
-              accessibilityRole="button"
-              accessibilityLabel="Adicionar categoria"
             >
               <Text style={styles.textoBotaoAdicionar}>+</Text>
             </TouchableOpacity>

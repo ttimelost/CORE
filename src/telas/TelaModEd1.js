@@ -204,8 +204,6 @@ export default function TelaModEd1({ navigation }) {
               return (
                 <TouchableOpacity
                   key={opcao}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: selecionada, disabled: quizConferido }}
                   disabled={quizConferido}
                   style={[
                     styles.opcao,
@@ -223,7 +221,6 @@ export default function TelaModEd1({ navigation }) {
         ))}
         {!quizConferido ? (
           <TouchableOpacity
-            accessibilityRole="button"
             disabled={Object.keys(respostas).length < perguntasSelecionadas.length}
             style={[
               styles.botaoQuiz,
@@ -240,7 +237,6 @@ export default function TelaModEd1({ navigation }) {
             </Text>
             {pontuacao === perguntasSelecionadas.length ? (
               <TouchableOpacity
-                accessibilityRole="button"
                 style={styles.botaoQuiz}
                 onPress={() => navigation.navigate("Principal", { screen: "Educacao" })}
               >
@@ -248,7 +244,6 @@ export default function TelaModEd1({ navigation }) {
               </TouchableOpacity>
             ) : (
               <TouchableOpacity
-                accessibilityRole="button"
                 style={styles.botaoQuiz}
                 onPress={reiniciarQuiz}
               >

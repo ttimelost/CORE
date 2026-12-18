@@ -64,8 +64,6 @@ function OpcaoSelecionavel({ children, selecionada, onPress }) {
         selecionada && styles.opcaoSelecionada,
       ]}
       onPress={onPress}
-      accessibilityRole="button"
-      accessibilityState={{ selected: !!selecionada }}
     >
       <Text style={styles.textoOpcao}>{children}</Text>
     </TouchableOpacity>
@@ -205,15 +203,12 @@ export default function TelaEditarTransacao({ navigation, route }) {
               type: "date",
               value: data,
               onChange: (evento) => setData(evento.target.value),
-              "aria-label": "Data da transação",
               style: styles.campoDataWeb,
             })
           ) : (
             <TouchableOpacity
               style={styles.botaoData}
               onPress={handleAbrirSeletorData}
-              accessibilityRole="button"
-              accessibilityLabel={`Selecionar data, atual ${dataSelecionada.toLocaleDateString("pt-BR")}`}
             >
               <Text style={styles.iconeData}>▦</Text>
               <Text style={styles.textoData}>{dataSelecionada.toLocaleDateString("pt-BR")}</Text>

@@ -9,7 +9,6 @@ export default function CampoTexto({ rotulo, style, ...props }) {
       <TextInput
         style={[styles.entrada, style]}
         placeholderTextColor={textoSuave}
-        accessibilityLabel={rotulo}
         {...props}
       />
     </View>
