@@ -1,6 +1,16 @@
-import React from "react";
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import React, { useRef, useState } from "react";
+import {
+	Alert,
+	Keyboard,
+	View,
+	Text,
+	TextInput,
+	TouchableOpacity,
+	StyleSheet,
+} from "react-native";
 import BarraProgresso from "./BarraProgresso";
+import { useCategorias } from "../contexts/CategoriasContext";
+import { useAtribuidos } from "../contexts/AtribuidosContext";
 import { formatarMoeda } from "../utils/formatarMoeda";
 
 function statusMeta(alvo, atribuido) {
@@ -38,10 +48,56 @@ export default function Categoria({ categoria, navigation }) {
 		gasto, // todas as transacoes negativas do mes atual (??? não tenho certeza)
 	} = categoria
 
+	const { mesSelecionado } = useCategorias();
+	const { atribuir } = useAtribuidos();
+
+	const [editando, setEditando] = useState(false);
+	const [digitado, setDigitado] = useState("");
+	// onBlur e onSubmitEditing podem disparar juntos; isso evita salvar duas vezes
+	const editandoRef = useRef(false);
+
+	function iniciarEdicao() {
+		editandoRef.current = true;
+		setDigitado(String(atribuido));
+		setEditando(true);
+	}
+
+	async function finalizarEdicao() {
+		if (!editandoRef.current) return;
+		editandoRef.current = false;
+
+		setEditando(false);
+		Keyboard.dismiss();
+
+		const texto = digitado.trim().replace(",", ".");
+		if (texto === "") return;
+
+		const valor = Number(texto);
+		if (!Number.isFinite(valor) || valor < 0) {
+			Alert.alert("Valor inválido", "Informe um valor igual ou maior que zero.");
+			return;
+		}
+
+		if (valor === atribuido) return;
+
+		try {
+			await atribuir(categoria.id, mesSelecionado, valor);
+		} catch (erro) {
+			console.error("Não foi possível salvar a atribuição.", erro);
+			Alert.alert("Erro ao salvar", "Não foi possível salvar o valor atribuído.");
+		}
+	}
+
+	function abrirEdicaoDaCategoria() {
+		navigation.navigate("EditarCategoria", { categoria });
+	}
+
 	return (
 		<TouchableOpacity
 			activeOpacity={0.8}
-			onPress={() => navigation.navigate("EditarCategoria", { categoria })}
+			onPress={editando ? undefined : iniciarEdicao}
+			onLongPress={abrirEdicaoDaCategoria}
+			accessibilityHint="Toque para digitar o valor atribuído. Segure para editar a categoria."
 		>
 			<View style={styles.cardContainer}>
 
@@ -51,12 +107,38 @@ export default function Categoria({ categoria, navigation }) {
 						style={[styles.disponivel, disponivel < 0 ? styles.disponivelNegativo : null]}
 						numberOfLines={1}
 					>
-						Disponivel: {formatarMoeda(disponivel)}
+						Disponível: {formatarMoeda(disponivel)}
 					</Text>
+					<TouchableOpacity
+						style={styles.botaoAcao}
+						onPress={editando ? finalizarEdicao : abrirEdicaoDaCategoria}
+						accessibilityRole="button"
+						accessibilityLabel={editando ? "Confirmar valor atribuído" : "Editar categoria"}
+					>
+						<Text style={styles.textoAcao}>{editando ? "OK" : "✎"}</Text>
+					</TouchableOpacity>
 				</View>
 
 				<View style={styles.valores}>
-					<Valor rotulo="Atribuído" valor={atribuido} />
+					{editando ? (
+						<View style={styles.valor}>
+							<Text style={styles.rotulo}>Atribuído</Text>
+							<TextInput
+								style={styles.entrada}
+								value={digitado}
+								onChangeText={setDigitado}
+								onBlur={finalizarEdicao}
+								onSubmitEditing={finalizarEdicao}
+								keyboardType="decimal-pad"
+								returnKeyType="done"
+								autoFocus
+								selectTextOnFocus
+								accessibilityLabel="Valor atribuído"
+							/>
+						</View>
+					) : (
+						<Valor rotulo="Atribuído" valor={atribuido} />
+					)}
 					<Valor rotulo="Alvo" valor={alvo} />
 					<Valor rotulo="Atividade" valor={atividade} />
 				</View>
@@ -102,6 +184,19 @@ const styles = StyleSheet.create({
 	disponivelNegativo: {
 		color: "#ff6b6b",
 	},
+	botaoAcao: {
+		minWidth: 36,
+		height: 36,
+		marginLeft: 8,
+		marginRight: -8,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	textoAcao: {
+		fontSize: 16,
+		fontWeight: "bold",
+		color: "#86EFAC",
+	},
 	valores: {
 		flexDirection: "row",
 		marginBottom: 12,
@@ -117,6 +212,15 @@ const styles = StyleSheet.create({
 	cardBody: {
 		fontSize: 14,
 		color: "#fff",
+	},
+	entrada: {
+		marginRight: 12,
+		paddingVertical: 0,
+		paddingHorizontal: 0,
+		fontSize: 14,
+		color: "#fff",
+		borderBottomWidth: 1,
+		borderBottomColor: "#86EFAC",
 	},
 	status: {
 		fontSize: 13,

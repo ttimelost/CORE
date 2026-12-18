@@ -1,15 +1,14 @@
-import React from "react";
-import {
-  Alert,
-  View,
-  Text,
-  TextInput,
-  StyleSheet,
-  TouchableOpacity,
-} from "react-native";
+import React, { useState } from "react";
+import { Alert, ScrollView, StyleSheet } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+import Botao from "../componentes/Botao";
+import CabecalhoTela from "../componentes/CabecalhoTela";
+import CampoTexto from "../componentes/CampoTexto";
 import { useCategorias } from "../contexts/CategoriasContext";
 import { useAtribuidos } from "../contexts/AtribuidosContext";
-import { useEffect, useState } from "react";
+import { confirmarExclusao } from "../utils/confirmarExclusao";
+import { fundo, espacoMd, espacoXl, espacoXxl } from "../tema";
 
 export default function TelaEditarCategoria({ navigation, route }) {
   const {
@@ -34,15 +33,11 @@ export default function TelaEditarCategoria({ navigation, route }) {
   const [valorAtribuir, setValorAtribuir] = useState(
     String(atribuicaoAtual?.valor ?? 0)
   );
-
-
   const [alvo, setAlvo] = useState(
     categoria?.alvo == null ? "" : String(categoria.alvo)
   );
 
-
   const handleSalvar = async () => {
-
     const valorAtribuido = Number(valorAtribuir);
     if (!Number.isFinite(valorAtribuido) || valorAtribuido < 0) {
       Alert.alert("Valor inválido", "Informe um valor atribuído igual ou maior que zero.");
@@ -62,7 +57,6 @@ export default function TelaEditarCategoria({ navigation, route }) {
     };
 
     try {
-
       let idCategoria = categoria?.id;
 
       if (editando) {
@@ -75,150 +69,90 @@ export default function TelaEditarCategoria({ navigation, route }) {
         await atribuir(idCategoria, mesSelecionado, valorAtribuido);
       }
       navigation.goBack();
-
     } catch (erro) {
       console.error("Não foi possível salvar a categoria.", erro);
       Alert.alert("Erro ao salvar", "Não foi possível salvar a categoria e sua atribuição.");
     }
   };
 
-  async function handleRemover() {
-    if (!categoria) return;
-
+  async function remover() {
     try {
       await removerCategoria(categoria.id);
       navigation.goBack();
     } catch (erro) {
       console.error("Não foi possível remover a categoria.", erro);
+      Alert.alert("Erro ao remover", "Não foi possível remover a categoria.");
     }
   }
 
+  function handleRemover() {
+    if (!categoria) return;
+
+    confirmarExclusao(
+      "Excluir categoria",
+      "As transações e atribuições desta categoria também serão excluídas. Deseja continuar?",
+      remover
+    );
+  }
+
   return (
-    <View style={styles.container}>
-      <View style={styles.cabecalho}>
-        <Text style={styles.nome}>
-          {editando ? "Editar categoria" : "Nova categoria"}
-        </Text>
-        <TouchableOpacity style={styles.botaoVoltar} onPress={() => navigation.goBack()}>
-          <Text style={styles.textoVoltar}>Voltar</Text>
-        </TouchableOpacity>
-      </View>
+    <SafeAreaView style={styles.tela} edges={["top"]}>
+      <ScrollView
+        contentContainerStyle={styles.conteudo}
+        keyboardShouldPersistTaps="handled"
+      >
+        <CabecalhoTela
+          titulo={editando ? "Editar categoria" : "Nova categoria"}
+          onVoltar={() => navigation.goBack()}
+        />
 
-      <Text style={styles.label}>Nome</Text>
-      <TextInput
-        style={styles.input}
-        value={nome}
-        onChangeText={setNome}
-      />
+        <CampoTexto rotulo="Nome" value={nome} onChangeText={setNome} />
 
-      <Text style={styles.label}>Grupo</Text>
-      <TextInput
-        style={styles.input}
-        value={grupo}
-        onChangeText={setGrupo}
-      />
+        <CampoTexto rotulo="Grupo" value={grupo} onChangeText={setGrupo} />
 
-      <Text style={styles.label}>Alvo</Text>
-      <TextInput
-        style={styles.input}
-        value={alvo}
-        onChangeText={setAlvo}
-        keyboardType="numeric"
-      />
+        <CampoTexto
+          rotulo="Alvo"
+          value={alvo}
+          onChangeText={setAlvo}
+          keyboardType="numeric"
+        />
 
-      <Text style={styles.label}>Atribuir no mes {mesSelecionado}</Text>
-      <TextInput
-        style={styles.input}
-        value={valorAtribuir}
-        onChangeText={setValorAtribuir}
-        keyboardType="numeric"
-      />
+        <CampoTexto
+          rotulo={`Atribuir no mês ${mesSelecionado}`}
+          value={valorAtribuir}
+          onChangeText={setValorAtribuir}
+          keyboardType="numeric"
+        />
 
-      <TouchableOpacity style={styles.botaoSalvar} onPress={handleSalvar}>
-        <Text style={styles.textoBotao}>{editando ? "Salvar alterações" : "Criar categoria"}</Text>
-      </TouchableOpacity>
+        <Botao
+          titulo={editando ? "Salvar alterações" : "Criar categoria"}
+          onPress={handleSalvar}
+          style={styles.botao}
+        />
 
-      {editando && (
-        <TouchableOpacity
-          style={styles.botaoRemover}
-          onPress={handleRemover}
-        >
-          <Text style={styles.textoBotao}>
-            Remover categoria
-          </Text>
-        </TouchableOpacity>
-      )}
-    </View>
+        {editando ? (
+          <Botao
+            titulo="Excluir categoria"
+            variante="perigo"
+            onPress={handleRemover}
+            style={styles.botao}
+          />
+        ) : null}
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  tela: {
     flex: 1,
-    backgroundColor: "#121315",
-    padding: 20,
+    backgroundColor: fundo,
   },
-
-  cabecalho: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+  conteudo: {
+    paddingHorizontal: espacoXl,
+    paddingBottom: espacoXxl,
   },
-
-  nome: {
-    color: "#fff",
-    fontSize: 24,
-    fontWeight: "600",
-    marginBottom: 48,
-    marginTop: 48,
-  },
-
-  botaoVoltar: {
-    backgroundColor: "#28292e",
-    padding: 10,
-    borderRadius: 8,
-    color: "#fff",
-  },
-
-  textoVoltar: {
-    color: "#fff",
-    fontSize: 16,
-  },
-
-  label: {
-    color: "#fff",
-    fontSize: 14,
-    marginBottom: 5,
-    marginTop: 12,
-  },
-
-  input: {
-    backgroundColor: "#28292e",
-    color: "#fff",
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
-    marginBottom: 10
-  },
-
-  botaoRemover: {
-    backgroundColor: "red",
-    padding: 14,
-    borderRadius: 8,
-    marginTop: 20,
-    alignItems: "center",
-  },
-
-  botaoSalvar: {
-    backgroundColor: "green",
-    padding: 14,
-    borderRadius: 8,
-    marginTop: 20,
-    alignItems: "center",
-  },
-
-  textoBotao: {
-    color: "#fff",
-    fontWeight: "bold",
+  botao: {
+    marginTop: espacoMd,
   },
 });

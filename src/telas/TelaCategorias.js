@@ -66,6 +66,9 @@ export default function TelaCategorias({ navigation }) {
             style={styles.lista}
             contentContainerStyle={styles.conteudoLista}
             stickySectionHeadersEnabled={false}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            automaticallyAdjustKeyboardInsets
             renderSectionHeader={({ section }) => (
               <GrupoCategoria grupo={section.grupo} />
             )}

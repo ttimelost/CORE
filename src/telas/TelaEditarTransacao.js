@@ -3,18 +3,40 @@ import {
   Alert,
   Platform,
   Text,
-  TextInput,
   StyleSheet,
   TouchableOpacity,
   ScrollView,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 
+import Botao from "../componentes/Botao";
+import CabecalhoTela from "../componentes/CabecalhoTela";
+import CampoTexto from "../componentes/CampoTexto";
 import { useTransacoes } from "../contexts/TransacoesContext";
 import { useCategorias } from "../contexts/CategoriasContext";
 import { useContas } from "../contexts/ContasContext";
+import { confirmarExclusao } from "../utils/confirmarExclusao";
+import {
+  borda,
+  fundo,
+  negativo,
+  primaria,
+  superficie,
+  texto,
+  textoSecundario,
+  espacoLg,
+  espacoMd,
+  espacoSm,
+  espacoXl,
+  espacoXs,
+  espacoXxl,
+  fonteCorpo,
+  fonteRotulo,
+  raioSm,
+} from "../tema";
 
 function formatarData(data) {
   const ano = data.getFullYear();
@@ -42,6 +64,8 @@ function OpcaoSelecionavel({ children, selecionada, onPress }) {
         selecionada && styles.opcaoSelecionada,
       ]}
       onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: !!selecionada }}
     >
       <Text style={styles.textoOpcao}>{children}</Text>
     </TouchableOpacity>
@@ -135,9 +159,7 @@ export default function TelaEditarTransacao({ navigation, route }) {
     }
   };
 
-  async function handleRemover() {
-    if (!transacao) return;
-
+  async function remover() {
     try {
       await removerTransacao(transacao.id);
       navigation.goBack();
@@ -147,280 +169,217 @@ export default function TelaEditarTransacao({ navigation, route }) {
     }
   }
 
-  return (
-    <ScrollView style={styles.tela} contentContainerStyle={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.titulo}>
-          {editando ? "Editar transação" : "Nova transação"}
-        </Text>
-        <TouchableOpacity
-          style={styles.botaoVoltar}
-          onPress={() => navigation.goBack()}
-        >
-          <Text style={styles.textoBotao}>Voltar</Text>
-        </TouchableOpacity>
-      </View>
+  function handleRemover() {
+    if (!transacao) return;
 
-      <View style={styles.secao}>
-        <Text style={styles.label}>Valor</Text>
-        <TextInput
-          style={styles.input}
-          value={valor}
-          onChangeText={setValor}
+    confirmarExclusao(
+      "Excluir transação",
+      "Esta ação não pode ser desfeita. Deseja continuar?",
+      remover
+    );
+  }
+
+  return (
+    <SafeAreaView style={styles.tela} edges={["top"]}>
+      <ScrollView
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+      >
+        <CabecalhoTela
+          titulo={editando ? "Editar transação" : "Nova transação"}
+          onVoltar={() => navigation.goBack()}
         />
 
-        <Text style={styles.label}>Beneficiário</Text>
-        <TextInput
-          style={styles.input}
+        <CampoTexto rotulo="Valor" value={valor} onChangeText={setValor} />
+
+        <CampoTexto
+          rotulo="Beneficiário"
           value={beneficiario}
           onChangeText={setBeneficiario}
         />
 
-        <Text style={styles.label}>Data</Text>
-        {Platform.OS === "web" ? (
-          createElement("input", {
-            type: "date",
-            value: data,
-            onChange: (evento) => setData(evento.target.value),
-            "aria-label": "Data da transação",
-            style: styles.campoDataWeb,
-          })
-        ) : (
-          <TouchableOpacity
-            style={styles.botaoData}
-            onPress={handleAbrirSeletorData}
-            accessibilityRole="button"
-            accessibilityLabel={`Selecionar data, atual ${dataSelecionada.toLocaleDateString("pt-BR")}`}
-          >
-            <Text style={styles.iconeData}>▦</Text>
-            <Text style={styles.textoData}>{dataSelecionada.toLocaleDateString("pt-BR")}</Text>
-            <Text style={styles.dicaData}>Selecionar</Text>
-          </TouchableOpacity>
-        )}
-        {Platform.OS === "ios" && seletorVisivel && (
-          <View style={styles.seletorData}>
-            <DateTimePicker
-              value={converterParaData(data)}
-              mode="date"
-              display="inline"
-              onChange={handleAlterarData}
-              themeVariant="dark"
-            />
+        <View style={styles.secao}>
+          <Text style={styles.rotulo}>Data</Text>
+          {Platform.OS === "web" ? (
+            createElement("input", {
+              type: "date",
+              value: data,
+              onChange: (evento) => setData(evento.target.value),
+              "aria-label": "Data da transação",
+              style: styles.campoDataWeb,
+            })
+          ) : (
             <TouchableOpacity
-              style={styles.botaoConcluirData}
-              onPress={() => setSeletorVisivel(false)}
+              style={styles.botaoData}
+              onPress={handleAbrirSeletorData}
+              accessibilityRole="button"
+              accessibilityLabel={`Selecionar data, atual ${dataSelecionada.toLocaleDateString("pt-BR")}`}
             >
-              <Text style={styles.textoConcluirData}>Concluir</Text>
+              <Text style={styles.iconeData}>▦</Text>
+              <Text style={styles.textoData}>{dataSelecionada.toLocaleDateString("pt-BR")}</Text>
+              <Text style={styles.dicaData}>Selecionar</Text>
             </TouchableOpacity>
-          </View>
-        )}
+          )}
+          {Platform.OS === "ios" && seletorVisivel && (
+            <View style={styles.seletorData}>
+              <DateTimePicker
+                value={converterParaData(data)}
+                mode="date"
+                display="inline"
+                onChange={handleAlterarData}
+                themeVariant="dark"
+              />
+              <Botao
+                titulo="Concluir"
+                variante="secundario"
+                onPress={() => setSeletorVisivel(false)}
+                style={styles.botaoConcluirData}
+              />
+            </View>
+          )}
+        </View>
 
-        <Text style={styles.label}>Memo</Text>
-        <TextInput
-          style={styles.input}
-          value={memo}
-          onChangeText={setMemo}
+        <CampoTexto rotulo="Memo" value={memo} onChangeText={setMemo} />
+
+        <View style={styles.secao}>
+          <Text style={styles.rotulo}>Categoria</Text>
+          <OpcaoSelecionavel
+            selecionada={String(id_categoria) === "0"}
+            onPress={() => {
+              setId_categoria(0);
+              setErro("");
+            }}
+          >
+            💰 A atribuir
+          </OpcaoSelecionavel>
+
+          {categorias.map((categoria) => (
+            <OpcaoSelecionavel
+              key={categoria.id}
+              selecionada={String(id_categoria) === String(categoria.id)}
+              onPress={() => {
+                setId_categoria(categoria.id);
+                setErro("");
+              }}
+            >
+              {categoria.icone} {categoria.nome}
+            </OpcaoSelecionavel>
+          ))}
+        </View>
+
+        <View style={styles.secao}>
+          <Text style={styles.rotulo}>Conta</Text>
+          {contas.map((conta) => (
+            <OpcaoSelecionavel
+              key={conta.id}
+              selecionada={String(id_conta) === String(conta.id)}
+              onPress={() => {
+                setId_conta(conta.id);
+                setErro("");
+              }}
+            >
+              {conta.nome}
+            </OpcaoSelecionavel>
+          ))}
+        </View>
+
+        {erro ? <Text style={styles.erro}>{erro}</Text> : null}
+
+        <Botao
+          titulo={editando ? "Salvar alterações" : "Criar transação"}
+          onPress={handleSalvar}
+          style={styles.botao}
         />
-      </View>
 
-      <View style={styles.secao}>
-        <Text style={styles.label}>Categoria</Text>
-        <OpcaoSelecionavel
-          selecionada={String(id_categoria) === "0"}
-          onPress={() => {
-            setId_categoria(0);
-            setErro("");
-          }}
-        >
-          💰 A atribuir
-        </OpcaoSelecionavel>
-
-        {categorias.map((categoria) => (
-          <OpcaoSelecionavel
-            key={categoria.id}
-            selecionada={String(id_categoria) === String(categoria.id)}
-            onPress={() => {
-              setId_categoria(categoria.id);
-              setErro("");
-            }}
-          >
-            {categoria.icone} {categoria.nome}
-          </OpcaoSelecionavel>
-        ))}
-      </View>
-
-      <View style={styles.secao}>
-        <Text style={styles.label}>Conta</Text>
-        {contas.map((conta) => (
-          <OpcaoSelecionavel
-            key={conta.id}
-            selecionada={String(id_conta) === String(conta.id)}
-            onPress={() => {
-              setId_conta(conta.id);
-              setErro("");
-            }}
-          >
-            {conta.nome}
-          </OpcaoSelecionavel>
-        ))}
-      </View>
-
-      {erro ? <Text style={styles.erro}>{erro}</Text> : null}
-
-      <TouchableOpacity style={styles.botaoSalvar} onPress={handleSalvar}>
-        <Text style={styles.textoBotao}>
-          {editando ? "Salvar alterações" : "Criar transação"}
-        </Text>
-      </TouchableOpacity>
-
-      {editando && (
-        <TouchableOpacity style={styles.botaoRemover} onPress={handleRemover}>
-          <Text style={styles.textoBotao}>Remover transação</Text>
-        </TouchableOpacity>
-      )}
-    </ScrollView>
+        {editando ? (
+          <Botao
+            titulo="Excluir transação"
+            variante="perigo"
+            onPress={handleRemover}
+            style={styles.botao}
+          />
+        ) : null}
+      </ScrollView>
+    </SafeAreaView>
   );
 }
+
+const campoBase = {
+  width: "100%",
+  padding: espacoMd,
+  borderWidth: 1,
+  borderColor: borda,
+  borderRadius: raioSm,
+  backgroundColor: superficie,
+  color: texto,
+  fontSize: 16,
+};
 
 const styles = StyleSheet.create({
   tela: {
     flex: 1,
-    backgroundColor: "#121315",
+    backgroundColor: fundo,
   },
   container: {
     flexGrow: 1,
-    padding: 20,
-    paddingBottom: 40,
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 24,
-  },
-  titulo: {
-    flex: 1,
-    color: "#fff",
-    fontSize: 28,
-    fontWeight: "bold",
-    marginRight: 12,
-  },
-  botaoVoltar: {
-    backgroundColor: "#28292e",
-    borderRadius: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-  },
-  textoBotao: {
-    color: "#fff",
-    fontWeight: "bold",
-    textAlign: "center",
+    paddingHorizontal: espacoXl,
+    paddingBottom: espacoXxl,
   },
   secao: {
-    marginBottom: 20,
-    padding: 16,
-    backgroundColor: "#1b1c21",
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "#2d2f36",
+    marginBottom: espacoLg,
   },
-  label: {
-    color: "#fff",
-    fontSize: 14,
-    fontWeight: "600",
-    marginBottom: 6,
+  rotulo: {
+    color: textoSecundario,
+    fontSize: fonteRotulo,
+    marginBottom: espacoXs,
   },
-  input: {
-    width: "100%",
-    marginBottom: 14,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: "#3f424b",
-    borderRadius: 10,
-    backgroundColor: "#25262d",
-    color: "#fff",
-    fontSize: 16,
-  },
-  campoDataWeb: {
-    width: "100%",
-    marginBottom: 14,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: "#3f424b",
-    borderRadius: 10,
-    backgroundColor: "#25262d",
-    color: "#fff",
-    fontSize: 16,
-  },
+  campoDataWeb: campoBase,
   botaoData: {
+    ...campoBase,
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 14,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: "#3f424b",
-    borderRadius: 10,
-    backgroundColor: "#25262d",
   },
   iconeData: {
-    color: "#d0d4dd",
+    color: textoSecundario,
     fontSize: 18,
-    marginRight: 10,
+    marginRight: espacoMd,
   },
   textoData: {
     flex: 1,
-    color: "#fff",
+    color: texto,
     fontSize: 16,
   },
   dicaData: {
-    color: "#d0d4dd",
-    fontSize: 14,
+    color: textoSecundario,
+    fontSize: fonteRotulo,
   },
   seletorData: {
-    marginBottom: 14,
-    padding: 12,
-    borderRadius: 10,
-    backgroundColor: "#25262d",
+    marginTop: espacoSm,
+    padding: espacoMd,
+    borderRadius: raioSm,
+    backgroundColor: superficie,
   },
   botaoConcluirData: {
-    alignItems: "center",
-    marginTop: 8,
-    padding: 12,
-    borderRadius: 8,
-    backgroundColor: "#28292e",
-  },
-  textoConcluirData: {
-    color: "#fff",
-    fontWeight: "bold",
+    marginTop: espacoSm,
   },
   opcao: {
-    marginBottom: 8,
-    padding: 12,
-    borderRadius: 8,
-    backgroundColor: "#28292e",
+    marginBottom: espacoSm,
+    padding: espacoMd,
+    borderRadius: raioSm,
+    backgroundColor: superficie,
   },
   opcaoSelecionada: {
-    backgroundColor: "#356859",
+    backgroundColor: primaria,
   },
   textoOpcao: {
-    color: "#fff",
+    color: texto,
+    fontSize: fonteCorpo,
   },
   erro: {
-    marginBottom: 12,
-    color: "#ff6b6b",
+    marginBottom: espacoMd,
+    color: negativo,
   },
-  botaoSalvar: {
-    alignItems: "center",
-    marginTop: 4,
-    padding: 14,
-    borderRadius: 30,
-    backgroundColor: "#2b8820",
-  },
-  botaoRemover: {
-    alignItems: "center",
-    marginTop: 12,
-    padding: 14,
-    borderRadius: 30,
-    backgroundColor: "#a83232",
+  botao: {
+    marginTop: espacoMd,
   },
 });

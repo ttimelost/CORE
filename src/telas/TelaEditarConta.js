@@ -6,6 +6,7 @@ import Botao from "../componentes/Botao";
 import CabecalhoTela from "../componentes/CabecalhoTela";
 import CampoTexto from "../componentes/CampoTexto";
 import { useContas } from "../contexts/ContasContext";
+import { confirmarExclusao } from "../utils/confirmarExclusao";
 import { fundo, espacoMd, espacoXl, espacoXxl } from "../tema";
 
 export default function TelaEditarConta({ navigation, route }) {
@@ -54,13 +55,10 @@ export default function TelaEditarConta({ navigation, route }) {
   function handleRemover() {
     if (!conta) return;
 
-    Alert.alert(
+    confirmarExclusao(
       "Excluir conta",
       "As transações desta conta também serão excluídas. Deseja continuar?",
-      [
-        { text: "Cancelar", style: "cancel" },
-        { text: "Excluir", style: "destructive", onPress: remover },
-      ]
+      remover
     );
   }
 
