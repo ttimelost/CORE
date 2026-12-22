@@ -9,10 +9,10 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import Categoria from "../componentes/Categoria";
 import GrupoCategoria from "../componentes/GrupoCategoria";
-import ResumoOrcamento from "../componentes/ResumoOrcamento";
+import ResumoOrcamento, { obterCoresResumo } from "../componentes/ResumoOrcamento";
 import SeletorMes from "../componentes/SeletorMes";
 import { useCategorias } from "../contexts/CategoriasContext";
-import { cabecalho, fundo, primaria, texto, textoSuave, espacoLg, espacoMd, espacoXl, espacoXxl, fonteCorpo, fonteTitulo, raioPill } from "../tema";
+import { fundo, primaria, texto, textoSuave, espacoLg, espacoMd, espacoXl, espacoXxl, fonteCorpo, fonteTitulo, raioPill } from "../tema";
 
 export default function TelaCategorias({ navigation }) {
   const {
@@ -22,6 +22,7 @@ export default function TelaCategorias({ navigation }) {
     alterarMesParaAtual,
     aAtribuir,
   } = useCategorias();
+  const corResumo = obterCoresResumo(aAtribuir).base;
 
   const secoes = useMemo(
     () =>
@@ -35,10 +36,12 @@ export default function TelaCategorias({ navigation }) {
   );
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["top"]}>
+    <SafeAreaView
+      style={[styles.safeArea, corResumo ? { backgroundColor: corResumo } : null]}
+      edges={["top"]}
+    >
       <View style={styles.container}>
         <ResumoOrcamento valor={aAtribuir} />
-
         <View style={styles.conteudo}>
           <View style={styles.header}>
             <Text style={styles.titulo}>Categorias</Text>
@@ -88,7 +91,7 @@ export default function TelaCategorias({ navigation }) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: cabecalho,
+    backgroundColor: fundo,
   },
   container: {
     flex: 1,
